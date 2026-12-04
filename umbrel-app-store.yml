@@ -1,0 +1,4 @@
+# Community app store for umbrelOS.
+# id prefixes every app id in this repository. name is shown as "<name> App Store".
+id: litecoin
+name: Litecoin

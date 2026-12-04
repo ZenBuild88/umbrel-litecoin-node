@@ -1,0 +1,119 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      # <app-id>_<service>_1. Umbrel routes the manifest port to this service.
+      APP_HOST: litecoin-node_web_1
+      APP_PORT: "3000"
+
+  litecoind:
+    image: litecoinproject/litecoin-core:0.21.5.8@sha256:49e3a8a41631fd7d15184014bdb5db3971faada9a00e73ad38593a60871e5067
+    restart: on-failure
+    # Litecoin Core flushes chainstate on SIGTERM. A short stop kills that
+    # flush and can corrupt the database. 30 minutes is the grace period.
+    stop_grace_period: 30m
+    init: true
+    # Root for the ownership fix, then gosu drops to uid 1000. The image's
+    # own entrypoint chowns to its internal litecoin user, which is not 1000.
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        datadir=/home/litecoin/.litecoin
+        mkdir -p "$$datadir"
+        need_chown=0
+        for path in "$$datadir" "$$datadir/blocks" "$$datadir/chainstate"; do
+          if [ -e "$$path" ]; then
+            owner=$$(stat -c '%u:%g' "$$path")
+            if [ "$$owner" != "1000:1000" ]; then
+              need_chown=1
+            fi
+          fi
+        done
+        if [ "$$need_chown" = "1" ]; then
+          echo "litecoin-node: setting ownership of $$datadir to 1000:1000"
+          chown -R 1000:1000 "$$datadir"
+        fi
+        chmod 700 "$$datadir"
+        case "$${NETWORK_IP:-}" in
+          *.*.*.*) ;;
+          *) echo "litecoin-node: NETWORK_IP must be an IPv4 address" >&2; exit 1 ;;
+        esac
+        dbcache="$${DBCACHE:-450}"
+        txindex="$${TXINDEX:-0}"
+        reindex="$${REINDEX:-0}"
+        reindex_chainstate="$${REINDEX_CHAINSTATE:-0}"
+        case "$$dbcache" in
+          ''|*[!0-9]*) echo "litecoin-node: DBCACHE must be an integer" >&2; exit 1 ;;
+        esac
+        if [ "$$dbcache" -lt 32 ] || [ "$$dbcache" -gt 2048 ]; then
+          echo "litecoin-node: DBCACHE must be from 32 to 2048" >&2
+          exit 1
+        fi
+        case "$$txindex" in
+          0|1) ;;
+          *) echo "litecoin-node: TXINDEX must be 0 or 1" >&2; exit 1 ;;
+        esac
+        case "$$reindex" in
+          0|1) ;;
+          *) echo "litecoin-node: REINDEX must be 0 or 1" >&2; exit 1 ;;
+        esac
+        case "$$reindex_chainstate" in
+          0|1) ;;
+          *) echo "litecoin-node: REINDEX_CHAINSTATE must be 0 or 1" >&2; exit 1 ;;
+        esac
+        set -- \
+          -datadir="$$datadir" \
+          -printtoconsole=1 \
+          -server=1 \
+          -listen=1 \
+          -port=9333 \
+          -bind=0.0.0.0 \
+          -rpcport=9332 \
+          -rpcbind=0.0.0.0 \
+          -rpcallowip="$${NETWORK_IP}/16" \
+          -rpcallowip=127.0.0.1 \
+          -dbcache="$$dbcache" \
+          -txindex="$$txindex" \
+          -disablewallet=1 \
+          -prune=0
+        if [ "$$reindex" = "1" ]; then
+          echo "litecoin-node: REINDEX=1, rebuilding block index and chainstate. Set REINDEX back to 0 after this start."
+          set -- "$$@" -reindex
+        elif [ "$$reindex_chainstate" = "1" ]; then
+          echo "litecoin-node: REINDEX_CHAINSTATE=1, rebuilding chainstate from blocks. Set REINDEX_CHAINSTATE back to 0 after this start."
+          set -- "$$@" -reindex-chainstate
+        fi
+        exec gosu 1000:1000 litecoind "$$@"
+    environment:
+      NETWORK_IP: ${NETWORK_IP}
+      TXINDEX: ${TXINDEX:-0}
+      REINDEX_CHAINSTATE: ${REINDEX_CHAINSTATE:-0}
+      REINDEX: ${REINDEX:-0}
+      DBCACHE: ${DBCACHE:-450}
+    ports:
+      # P2P only. RPC 9332 is not published to the host.
+      - "9333:9333"
+    volumes:
+      - ${APP_DATA_DIR}/data/litecoin:/home/litecoin/.litecoin
+
+  web:
+    image: ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:e9255afa94ba86d2356338bbb2bd43a8077759cabd097d088c7c193e23173c4b
+    restart: on-failure
+    stop_grace_period: 20s
+    init: true
+    user: "1000:1000"
+    depends_on:
+      - litecoind
+    environment:
+      PORT: "3000"
+      LITECOIN_DATA: /data
+      LITECOIN_NETWORK: main
+      RPC_HOST: litecoind
+      RPC_PORT: "9332"
+      TXINDEX: ${TXINDEX:-0}
+      REINDEX_CHAINSTATE: ${REINDEX_CHAINSTATE:-0}
+      REINDEX: ${REINDEX:-0}
+      DBCACHE: ${DBCACHE:-450}
+    volumes:
+      - ${APP_DATA_DIR}/data/litecoin:/data:ro

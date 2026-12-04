@@ -1,0 +1,129 @@
+manifestVersion: 1
+id: litecoin-node
+storage:
+  dataRoot: data
+environment:
+  - name: TXINDEX
+    services:
+      - litecoind
+      - web
+    default: "0"
+    options:
+      - "0"
+      - "1"
+    note: >-
+      Transaction index. Off by default, which is the right setting next to
+      Bitcoin and DigiByte. Turn it on before the first start, or set REINDEX
+      to 1 for one start when enabling it on a chain that already exists.
+      Set REINDEX back to 0 after that start.
+  - name: REINDEX_CHAINSTATE
+    services:
+      - litecoind
+      - web
+    default: "0"
+    options:
+      - "0"
+      - "1"
+    note: >-
+      Set to 1 for one start after copying an existing blocks folder, then set
+      it back to 0. Rebuilds chainstate from those blocks instead of
+      downloading them again.
+  - name: REINDEX
+    services:
+      - litecoind
+      - web
+    default: "0"
+    options:
+      - "0"
+      - "1"
+    note: >-
+      Full reindex. Heavier than reindex-chainstate. Use it once to enable
+      txindex on an existing chain, or when the block index itself is damaged.
+      Set it back to 0 after that start.
+  - name: DBCACHE
+    services:
+      - litecoind
+      - web
+    default: "450"
+    note: >-
+      Database cache in megabytes. 450 keeps this node modest on a 16 GB
+      Umbrel Home that also runs other nodes. Allowed range is 32 to 2048.
+category: crypto
+name: Litecoin Node
+version: "0.21.5.8"
+tagline: Run a Litecoin Core full node on your Umbrel
+description: >-
+  Litecoin Node runs Litecoin Core 0.21.5.8 and checks the Litecoin chain on
+  your Umbrel. Open the dashboard for sync progress, block height against
+  header height, peers, verification progress, chain size, and version. The
+  home screen can show the same sync and peer figures.
+
+
+  Port 9333 is the public peer-to-peer port. RPC stays on Umbrel's internal
+  network, authenticated with Litecoin Core's cookie file, so this store
+  contains no RPC password.
+
+
+  The database cache is 450 MB so the node can sit beside Bitcoin and DigiByte
+  on a 16 GB machine. The transaction index is off. The app waits up to 30
+  minutes when it stops, so Litecoin Core can flush its database.
+
+
+  To reuse blocks from an older node, stop the app, copy that node's blocks
+  folder into this app's data directory, and start once with reindex-chainstate.
+  The steps are in the store README.
+releaseNotes: ""
+developer: ZenBuild88
+website: https://litecoin.org
+dependencies: []
+repo: https://github.com/ZenBuild88/umbrel-litecoin-node
+support: https://github.com/ZenBuild88/umbrel-litecoin-node/issues
+port: 9340
+icon: https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/icon.svg
+gallery:
+  - https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/gallery/sync.png
+  - https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/gallery/stats.png
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+widgets:
+  - id: stats
+    type: four-stats
+    refresh: "30s"
+    endpoint: web:3000/api/widget/stats
+    link: ""
+    example:
+      type: four-stats
+      link: ""
+      items:
+        - title: Sync
+          text: "42%"
+          subtext: syncing
+        - title: Height
+          text: "2,845,102"
+          subtext: blocks
+        - title: Peers
+          text: "8"
+          subtext: connected
+        - title: Chain
+          text: "148"
+          subtext: GB
+  - id: sync
+    type: text-with-progress
+    refresh: "5s"
+    endpoint: web:3000/api/widget/sync
+    link: ""
+    example:
+      type: text-with-progress
+      link: ""
+      title: Blockchain sync
+      text: "42%"
+      subtext: "2,845,102 / 2,900,000"
+      progressLabel: In progress
+      progress: 0.42
+backupIgnore:
+  - data/litecoin/blocks
+  - data/litecoin/chainstate
+  - data/litecoin/indexes
+submitter: ZenBuild88
+submission: https://github.com/ZenBuild88/umbrel-litecoin-node
