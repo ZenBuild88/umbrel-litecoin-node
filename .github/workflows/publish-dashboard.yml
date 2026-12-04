@@ -1,0 +1,70 @@
+name: Publish dashboard image
+
+on:
+  push:
+    branches:
+      - main
+      # The first publish runs from the packaging branch so the manifest
+      # digest can be pinned before merge. Later publishes are from main.
+      - cursor/litecoin-node-store-192b
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/publish-dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - id: image
+        run: |
+          owner="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')"
+          echo "name=ghcr.io/${owner}/litecoin-node-dashboard" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: dashboard
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.image.outputs.name }}:0.21.5.8
+
+      - name: Record the manifest digest
+        run: |
+          {
+            echo "### Dashboard image"
+            echo
+            echo "Pin the web service in \`litecoin-node/docker-compose.yml\` to:"
+            echo
+            echo '```'
+            echo "${{ steps.image.outputs.name }}:0.21.5.8@${{ steps.build.outputs.digest }}"
+            echo '```'
+            echo
+            echo "If the package is still private, set it to Public. Umbrel pulls this image without credentials."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Make the package public
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method PATCH \
+            -H "Accept: application/vnd.github+json" \
+            /user/packages/container/litecoin-node-dashboard \
+            -f visibility=public
