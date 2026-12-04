@@ -11,6 +11,7 @@ A one-app [umbrelOS community app store](https://github.com/getumbrel/umbrel-com
 | Litecoin Core | `litecoinproject/litecoin-core:0.21.5.8` |
 | Litecoin digest | `sha256:49e3a8a41631fd7d15184014bdb5db3971faada9a00e73ad38593a60871e5067` |
 | Dashboard | `ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8` |
+| Dashboard digest | `sha256:e9255afa94ba86d2356338bbb2bd43a8077759cabd097d088c7c193e23173c4b` |
 
 Litecoin Core **0.21.5.8** is the current image on the 0.21 line. It is ahead of a previous 0.21.4 node, and blocks from 0.21.4 can be reused with `reindex-chainstate` (see below). The tag is pinned to the multi-arch manifest digest, not `:latest`.
 
@@ -91,18 +92,13 @@ Use this when you already have a `blocks` folder from an older Litecoin Core 0.2
 
 ## Dashboard image
 
-Umbrel pulls images. It does not build this repository. The dashboard is published to GitHub Container Registry by [`.github/workflows/publish-dashboard.yml`](.github/workflows/publish-dashboard.yml) for `linux/amd64` and `linux/arm64`.
+Umbrel pulls images. It does not build this repository. The dashboard is already published and pinned:
 
-The web service in `litecoin-node/docker-compose.yml` must name that image as `tag@sha256:<manifest digest>`.
+`ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:e9255afa94ba86d2356338bbb2bd43a8077759cabd097d088c7c193e23173c4b`
 
-If that line still contains `REPLACE_WITH_DASHBOARD_MANIFEST_DIGEST`:
+That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulled without a registry login.
 
-1. Merge this repository to `main` (or run the **Publish dashboard image** workflow).
-2. Open the workflow run and copy the image reference from the job summary.
-3. Put that reference on the `web` service, commit it to `main`.
-4. If the package is private, open `https://github.com/users/ZenBuild88/packages/container/litecoin-node-dashboard/settings` and set **Change visibility** to **Public**. Umbrel pulls it with no credentials.
-
-The workflow tries to mark the package public. GitHub often requires that click the first time.
+[`.github/workflows/publish-dashboard.yml`](.github/workflows/publish-dashboard.yml) rebuilds that image when `dashboard/` changes on `main`. After a rebuild, copy the new manifest digest from the workflow summary into `litecoin-node/docker-compose.yml`. The tag moves; the pinned digest does not, until you update it.
 
 ## Layout
 

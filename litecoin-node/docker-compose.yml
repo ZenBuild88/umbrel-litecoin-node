@@ -98,9 +98,7 @@ services:
       - ${APP_DATA_DIR}/data/litecoin:/home/litecoin/.litecoin
 
   web:
-    # Published by .github/workflows/publish-dashboard.yml. Replace the digest
-    # after the first successful publish if it still says REPLACE.
-    image: ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:REPLACE_WITH_DASHBOARD_MANIFEST_DIGEST
+    image: ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:e9255afa94ba86d2356338bbb2bd43a8077759cabd097d088c7c193e23173c4b
     restart: on-failure
     stop_grace_period: 20s
     init: true
