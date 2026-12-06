@@ -79,7 +79,7 @@ dependencies: []
 repo: https://github.com/ZenBuild88/umbrel-litecoin-node
 support: https://github.com/ZenBuild88/umbrel-litecoin-node/issues
 port: 9340
-icon: https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/icon.svg
+icon: https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/icon.png
 gallery:
   - https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/gallery/sync.png
   - https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/gallery/stats.png
