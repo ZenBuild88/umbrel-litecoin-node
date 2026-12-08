@@ -1,11 +1,17 @@
-# Litecoin Node
+# Litecoin App Store
 
-A one-app [umbrelOS community app store](https://github.com/getumbrel/umbrel-community-app-store) for a Litecoin Core full node.
+An [umbrelOS community app store](https://github.com/getumbrel/umbrel-community-app-store). The store id is `litecoin`, and every app id in this repository starts with that prefix.
 
 | | |
 | --- | --- |
 | Store URL | `https://github.com/ZenBuild88/umbrel-litecoin-node` |
 | Store id | `litecoin` (shown as Litecoin App Store) |
+| Apps | Litecoin Node (`litecoin-node`), RiverGauge (`litecoin-rivergauge`) |
+
+## Litecoin Node
+
+| | |
+| --- | --- |
 | App id | `litecoin-node` |
 | App name | Litecoin Node |
 | Litecoin Core | `litecoinproject/litecoin-core:0.21.5.8` |
@@ -27,15 +33,15 @@ On umbrelOS 2:
 
    `https://github.com/ZenBuild88/umbrel-litecoin-node`
 
-4. Open the **Litecoin App Store** and install **Litecoin Node**.
+4. Open the **Litecoin App Store** and install **Litecoin Node** or **RiverGauge**.
 
 The listing's icon and gallery are served from this repository's default branch. They show up after these files are on `main`.
 
 Community app stores are not reviewed by Umbrel. Add this one only if you trust this repository.
 
-## Install
+## Litecoin Node install
 
-The app installs like any other Umbrel app. It opens a dark status page on port **9340** (Umbrel's app link, for example `http://umbrel.local:9340`). Umbrel login stays in front of that page.
+Litecoin Node installs like any other Umbrel app. It opens a dark status page on port **9340** (Umbrel's app link, for example `http://umbrel.local:9340`). Umbrel login stays in front of that page.
 
 The home screen has two widgets, fed by the dashboard:
 
@@ -100,19 +106,43 @@ That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulle
 
 [`.github/workflows/publish-dashboard.yml`](.github/workflows/publish-dashboard.yml) rebuilds that image when `dashboard/` changes on `main`. After a rebuild, copy the new manifest digest from the workflow summary into `litecoin-node/docker-compose.yml`. The tag moves; the pinned digest does not, until you update it.
 
+## RiverGauge
+
+| | |
+| --- | --- |
+| App id | `litecoin-rivergauge` |
+| App name | RiverGauge |
+| Host port | **8456** (Umbrel app proxy). Container port 8000 is not published. |
+| Image | `ghcr.io/zenbuild88/rivergauge-mvp:sha-XXXXXXX` |
+| Data | `${APP_DATA_DIR}/data` mounted at `/data` |
+
+RiverGauge shows Colorado River Basin gauges and flood alerts from USGS and NWS data. The listing is in `litecoin-rivergauge/umbrel-app.yml`.
+
+The image tag `sha-XXXXXXX` is a placeholder. [ZenBuild88/rivergauge-mvp#12](https://github.com/ZenBuild88/rivergauge-mvp/pull/12) is not merged, so the package is not published yet. After the first publish, replace that tag with the 7-character `sha-` tag from the workflow (for example `sha-860c190`). Do not pin `latest`. A package published from that private repository starts private. Set **rivergauge-mvp** to Public once, or Umbrel cannot pull it.
+
+The container listens on 8000, has a `GET /health` healthcheck, and runs uvicorn as uid **10001**. Compose sets `user: "0:0"` so the image can start as root, give `/data` to uid 10001, and then drop to that user. Setting the service user to 10001 would leave the Umbrel data directory unwritable. `RIVERGAUGE_DATA_DIR`, `RIVERGAUGE_INGEST_ENABLED`, and `RIVERGAUGE_MAGIC_LINK_LOG` are set. SMTP, CORS, and `RIVERGAUGE_FRONTEND_URL` are not.
+
+Sign-in links appear in the app's logs (Umbrel > app > logs) because email isn't set up. Open the app, request a sign-in, copy the link from those logs, and open it in the same browser.
+
+The icon is an original gauge-and-river drawing at `assets/rivergauge-icon.svg`. The listing points at the PNG on this repository's default branch, the same way Litecoin Node does. It shows up after that file is on `main`.
+
 ## Layout
 
 ```text
-umbrel-app-store.yml          store id "litecoin", name "Litecoin"
-litecoin-node/umbrel-app.yml  manifest, widgets, settings
+umbrel-app-store.yml              store id "litecoin", name "Litecoin"
+litecoin-node/umbrel-app.yml      manifest, widgets, settings
 litecoin-node/docker-compose.yml
-litecoin-node/data/litecoin/  datadir mount (empty in git)
-dashboard/                    status page and widget API
-assets/icon.svg               original icon
-assets/gallery/               store listing placeholders
+litecoin-node/data/litecoin/      datadir mount (empty in git)
+litecoin-rivergauge/umbrel-app.yml
+litecoin-rivergauge/docker-compose.yml
+litecoin-rivergauge/data/         /data mount (empty in git)
+dashboard/                        Litecoin status page and widget API
+assets/icon.svg                   Litecoin Node icon
+assets/rivergauge-icon.svg        RiverGauge icon
+assets/gallery/                   Litecoin store listing placeholders
 ```
 
-The icon is an original drawing for this app (silver mark on blue). It is not a file taken from Litecoin's trademark pack. The gallery pictures are layout placeholders, not a capture of a synced node.
+The Litecoin Node icon is an original drawing (silver mark on blue). It is not a file taken from Litecoin's trademark pack. The gallery pictures are layout placeholders, not a capture of a synced node.
 
 ## Checks
 
@@ -120,9 +150,13 @@ From a machine with Docker:
 
 ```bash
 python3 dashboard/test_dashboard.py
-yamllint -c .yamllint.yml umbrel-app-store.yml litecoin-node/umbrel-app.yml litecoin-node/docker-compose.yml
+yamllint -c .yamllint.yml umbrel-app-store.yml \
+  litecoin-node/umbrel-app.yml litecoin-node/docker-compose.yml \
+  litecoin-rivergauge/umbrel-app.yml litecoin-rivergauge/docker-compose.yml
 sudo env APP_DATA_DIR=/tmp/ltc NETWORK_IP=10.21.21.1 \
   docker compose -f litecoin-node/docker-compose.yml config --no-consistency
+sudo env APP_DATA_DIR=/tmp/rivergauge \
+  docker compose -f litecoin-rivergauge/docker-compose.yml config --no-consistency
 bash scripts/verify-regtest.sh
 ```
 

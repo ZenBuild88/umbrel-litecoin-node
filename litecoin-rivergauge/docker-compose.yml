@@ -1,0 +1,31 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      # <app-id>_<service>_1. Umbrel routes the manifest port to this service.
+      # Container port 8000 is not published. The manifest port is 8456.
+      APP_HOST: litecoin-rivergauge_web_1
+      APP_PORT: "8000"
+
+  web:
+    # TODO: placeholder tag. ZenBuild88/rivergauge-mvp PR #12 is not merged,
+    # so ghcr.io/zenbuild88/rivergauge-mvp is not published yet. After the
+    # first publish, replace sha-XXXXXXX with that commit's 7-character tag
+    # (for example sha-860c190). Do not leave this on latest.
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-XXXXXXX
+    restart: unless-stopped
+    init: true
+    # The image HEALTHCHECK calls GET /health on port 8000.
+    # Start as root so the image can chown ${APP_DATA_DIR}/data to uid 10001
+    # and then drop to that user. Its command is mkdir, chown
+    # rivergauge:rivergauge, then runuser. user: "10001:10001" would leave
+    # the Umbrel data directory owned by the host user and unwritable.
+    user: "0:0"
+    environment:
+      RIVERGAUGE_DATA_DIR: /data
+      RIVERGAUGE_INGEST_ENABLED: "1"
+      RIVERGAUGE_MAGIC_LINK_LOG: "1"
+      # SMTP, RIVERGAUGE_CORS_ORIGINS, and RIVERGAUGE_FRONTEND_URL stay unset.
+    volumes:
+      - ${APP_DATA_DIR}/data:/data

@@ -1,0 +1,34 @@
+manifestVersion: 1
+id: litecoin-rivergauge
+storage:
+  dataRoot: data
+category: utilities
+name: RiverGauge
+version: "0.1.0"
+tagline: Colorado River Basin gauges and flood alerts
+description: >-
+  RiverGauge shows river gauges and flood alerts for the Colorado River
+  Basin, using USGS and NWS data.
+
+
+  Sign-in links appear in the app's logs (Umbrel > app > logs) because
+  email isn't set up. Request a sign-in in the app, copy the link from
+  those logs, and open it in the same browser.
+
+
+  SMTP, CORS, and FRONTEND_URL are left unset. The page calls the API on
+  the same origin. Readings and sessions stay in this app's data directory.
+releaseNotes: First release.
+developer: ZenBuild88
+website: https://github.com/ZenBuild88
+dependencies: []
+repo: https://github.com/ZenBuild88/rivergauge-mvp
+support: https://github.com/ZenBuild88/umbrel-litecoin-node/issues
+port: 8456
+icon: https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/rivergauge-icon.png
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: ZenBuild88
+submission: https://github.com/ZenBuild88/umbrel-litecoin-node
