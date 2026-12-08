@@ -113,16 +113,16 @@ That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulle
 | App id | `litecoin-rivergauge` |
 | App name | RiverGauge |
 | Host port | **8456** (Umbrel app proxy). Container port 8000 is not published. |
-| Image | `ghcr.io/zenbuild88/rivergauge-mvp:sha-XXXXXXX` |
+| Image | `ghcr.io/zenbuild88/rivergauge-mvp:sha-03ab82a@sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91` |
 | Data | `${APP_DATA_DIR}/data` mounted at `/data` |
 
 RiverGauge shows Colorado River Basin gauges and flood alerts from USGS and NWS data. The listing is in `litecoin-rivergauge/umbrel-app.yml`.
 
-The image tag `sha-XXXXXXX` is a placeholder. [ZenBuild88/rivergauge-mvp#12](https://github.com/ZenBuild88/rivergauge-mvp/pull/12) is not merged, so the package is not published yet. After the first publish, replace that tag with the 7-character `sha-` tag from the workflow (for example `sha-860c190`). Do not pin `latest`. A package published from that private repository starts private. Set **rivergauge-mvp** to Public once, or Umbrel cannot pull it.
+The image is tag `sha-03ab82a` from commit `03ab82a2be037eabe0b75e6e90e7a8205d3e9247`, pinned to the multi-arch manifest list `sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91`. That digest is the index the image workflow pushed. An anonymous registry inspect still returns unauthorized, so the package is not public yet. Set **rivergauge-mvp** to Public once, or Umbrel cannot pull it.
 
 The container listens on 8000, has a `GET /health` healthcheck, and runs uvicorn as uid **10001**. Compose sets `user: "0:0"` so the image can start as root, give `/data` to uid 10001, and then drop to that user. Setting the service user to 10001 would leave the Umbrel data directory unwritable. `RIVERGAUGE_DATA_DIR`, `RIVERGAUGE_INGEST_ENABLED`, and `RIVERGAUGE_MAGIC_LINK_LOG` are set. SMTP, CORS, and `RIVERGAUGE_FRONTEND_URL` are not.
 
-Sign-in links appear in the app's logs (Umbrel > app > logs) because email isn't set up. Open the app, request a sign-in, copy the link from those logs, and open it in the same browser.
+Sign-in links appear in the app's logs (Umbrel > app > logs) because email isn't set up. With `RIVERGAUGE_FRONTEND_URL` unset, the log line is a relative `/?magic=` path. Open that path on the RiverGauge page's own address (`http://<umbrel-host>:8456`).
 
 The icon is an original gauge-and-river drawing at `assets/rivergauge-icon.svg`. The listing points at the PNG on this repository's default branch, the same way Litecoin Node does. It shows up after that file is on `main`.
 

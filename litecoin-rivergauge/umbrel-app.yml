@@ -12,8 +12,8 @@ description: >-
 
 
   Sign-in links appear in the app's logs (Umbrel > app > logs) because
-  email isn't set up. Request a sign-in in the app, copy the link from
-  those logs, and open it in the same browser.
+  email isn't set up. Open the logged /?magic=… path on the RiverGauge
+  page's own address (http://<umbrel-host>:8456).
 
 
   SMTP, CORS, and FRONTEND_URL are left unset. The page calls the API on

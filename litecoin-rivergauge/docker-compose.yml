@@ -9,11 +9,8 @@ services:
       APP_PORT: "8000"
 
   web:
-    # TODO: placeholder tag. ZenBuild88/rivergauge-mvp PR #12 is not merged,
-    # so ghcr.io/zenbuild88/rivergauge-mvp is not published yet. After the
-    # first publish, replace sha-XXXXXXX with that commit's 7-character tag
-    # (for example sha-860c190). Do not leave this on latest.
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-XXXXXXX
+    # Manifest list for commit 03ab82a2be037eabe0b75e6e90e7a8205d3e9247.
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-03ab82a@sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
