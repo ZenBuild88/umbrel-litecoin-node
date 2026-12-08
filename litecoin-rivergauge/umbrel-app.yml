@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.2.0"
+version: "0.3.0"
 tagline: Colorado River Basin gauges and flood alerts
 description: >-
   RiverGauge shows river gauges and flood alerts for the Colorado River
@@ -17,8 +17,9 @@ description: >-
 
   Readings and sessions stay in this app's data directory. No mail is sent.
 releaseNotes: >-
-  0.2.0 signs you in automatically after the Umbrel login. There is no
-  second sign-in. Anyone with access to this Umbrel can use the app.
+  Flood alerts are quieter and more accurate. A level hovering at the
+  action line pages once instead of repeatedly, reminders come at most
+  once a day, and longer early warnings are restored on past floods.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
