@@ -11,9 +11,9 @@ services:
       APP_PORT: "8000"
 
   web:
-    # Manifest list for commit 974ba2fe64ef2987f8b2c86a5990b26084ec78d5
-    # (single-user mode).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-974ba2f@sha256:0f565f603b8c18131651a7399e7cec730d849a71d7e8fadb84ce138e6dd92036
+    # Manifest list for commit 34c68f4c1874b0e5fba39d2429493ef1f2208d41
+    # (flood-alert accuracy).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-34c68f4@sha256:f7d431edbde49590dc19236d06e8e60c09adcead8e36651b71cb6cab72b0c9d2
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
