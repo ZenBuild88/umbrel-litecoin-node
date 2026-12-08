@@ -4,21 +4,21 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.1.0"
+version: "0.2.0"
 tagline: Colorado River Basin gauges and flood alerts
 description: >-
   RiverGauge shows river gauges and flood alerts for the Colorado River
   Basin, using USGS and NWS data.
 
 
-  Sign-in links appear in the app's logs (Umbrel > app > logs) because
-  email isn't set up. Open the logged /?magic=… path on the RiverGauge
-  page's own address (http://<umbrel-host>:8456).
+  After the Umbrel login you are signed in automatically, with no second
+  sign-in. Anyone with access to this Umbrel can use it.
 
 
-  SMTP, CORS, and FRONTEND_URL are left unset. The page calls the API on
-  the same origin. Readings and sessions stay in this app's data directory.
-releaseNotes: First release.
+  Readings and sessions stay in this app's data directory. No mail is sent.
+releaseNotes: >-
+  0.2.0 signs you in automatically after the Umbrel login. There is no
+  second sign-in. Anyone with access to this Umbrel can use the app.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
