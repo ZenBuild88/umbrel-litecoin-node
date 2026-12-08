@@ -3,14 +3,17 @@ version: "3.7"
 services:
   app_proxy:
     environment:
-      # <app-id>_<service>_1. Umbrel routes the manifest port to this service.
-      # Container port 8000 is not published. The manifest port is 8456.
+      # Config only. On umbrelOS 2.0.1 the proxy runs in umbreld, not as a
+      # sidecar container. Umbrel reads APP_HOST and APP_PORT from this block.
+      # APP_HOST is <app-id>_<service>_1. Container port 8000 is not published.
+      # The manifest port is 8456.
       APP_HOST: litecoin-rivergauge_web_1
       APP_PORT: "8000"
 
   web:
-    # Manifest list for commit 03ab82a2be037eabe0b75e6e90e7a8205d3e9247.
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-03ab82a@sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91
+    # Manifest list for commit 974ba2fe64ef2987f8b2c86a5990b26084ec78d5
+    # (single-user mode).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-974ba2f@sha256:0f565f603b8c18131651a7399e7cec730d849a71d7e8fadb84ce138e6dd92036
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
@@ -22,7 +25,14 @@ services:
     environment:
       RIVERGAUGE_DATA_DIR: /data
       RIVERGAUGE_INGEST_ENABLED: "1"
+      # Recovery path if proxy sign-in is off. No mail is sent.
       RIVERGAUGE_MAGIC_LINK_LOG: "1"
+      RIVERGAUGE_TRUST_PROXY_AUTH: "1"
+      # Deliberate placeholder. This repository is public and no mail is ever sent.
+      RIVERGAUGE_SINGLE_USER_EMAIL: "owner@example.com"
+      # umbreld on the host proxies from the Docker bridge gateway. Required
+      # because all apps share umbrel_main_network.
+      RIVERGAUGE_TRUST_PROXY_CIDRS: "10.21.0.1/32"
       # SMTP, RIVERGAUGE_CORS_ORIGINS, and RIVERGAUGE_FRONTEND_URL stay unset.
     volumes:
       - ${APP_DATA_DIR}/data:/data

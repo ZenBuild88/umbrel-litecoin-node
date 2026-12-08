@@ -113,16 +113,16 @@ That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulle
 | App id | `litecoin-rivergauge` |
 | App name | RiverGauge |
 | Host port | **8456** (Umbrel app proxy). Container port 8000 is not published. |
-| Image | `ghcr.io/zenbuild88/rivergauge-mvp:sha-03ab82a@sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91` |
+| Image | `ghcr.io/zenbuild88/rivergauge-mvp:sha-974ba2f@sha256:0f565f603b8c18131651a7399e7cec730d849a71d7e8fadb84ce138e6dd92036` |
 | Data | `${APP_DATA_DIR}/data` mounted at `/data` |
 
 RiverGauge shows Colorado River Basin gauges and flood alerts from USGS and NWS data. The listing is in `litecoin-rivergauge/umbrel-app.yml`.
 
-The image is tag `sha-03ab82a` from commit `03ab82a2be037eabe0b75e6e90e7a8205d3e9247`, pinned to the multi-arch manifest list `sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91`. That digest is the index the image workflow pushed. An anonymous registry inspect still returns unauthorized, so the package is not public yet. Set **rivergauge-mvp** to Public once, or Umbrel cannot pull it.
+The image is tag `sha-974ba2f` from commit `974ba2fe64ef2987f8b2c86a5990b26084ec78d5`, pinned to the multi-arch manifest list `sha256:0f565f603b8c18131651a7399e7cec730d849a71d7e8fadb84ce138e6dd92036`. The image is public and pinned by that digest, so Umbrel can pull it without a registry login. The index includes linux/amd64 and linux/arm64.
 
-The container listens on 8000, has a `GET /health` healthcheck, and runs uvicorn as uid **10001**. Compose sets `user: "0:0"` so the image can start as root, give `/data` to uid 10001, and then drop to that user. Setting the service user to 10001 would leave the Umbrel data directory unwritable. `RIVERGAUGE_DATA_DIR`, `RIVERGAUGE_INGEST_ENABLED`, and `RIVERGAUGE_MAGIC_LINK_LOG` are set. SMTP, CORS, and `RIVERGAUGE_FRONTEND_URL` are not.
+The container listens on 8000, has a `GET /health` healthcheck, and runs uvicorn as uid **10001**. Compose sets `user: "0:0"` so the image can start as root, give `/data` to uid 10001, and then drop to that user. Setting the service user to 10001 would leave the Umbrel data directory unwritable. On umbrelOS 2.0.1 the `app_proxy` block is config only: the proxy runs in umbreld, not as a sidecar. `RIVERGAUGE_TRUST_PROXY_AUTH` is `1`, and `RIVERGAUGE_TRUST_PROXY_CIDRS` is `10.21.0.1/32` because umbreld proxies from the Docker bridge gateway and every app shares `umbrel_main_network`. `RIVERGAUGE_SINGLE_USER_EMAIL` is the placeholder `owner@example.com`. This repository is public and no mail is sent. `RIVERGAUGE_MAGIC_LINK_LOG` stays `1` as a recovery path. SMTP, CORS, and `RIVERGAUGE_FRONTEND_URL` are not set.
 
-Sign-in links appear in the app's logs (Umbrel > app > logs) because email isn't set up. With `RIVERGAUGE_FRONTEND_URL` unset, the log line is a relative `/?magic=` path. Open that path on the RiverGauge page's own address (`http://<umbrel-host>:8456`).
+After the Umbrel login you are signed in automatically, with no second sign-in. Anyone with access to this Umbrel can use it.
 
 The icon is an original gauge-and-river drawing at `assets/rivergauge-icon.svg`. The listing points at the PNG on this repository's default branch, the same way Litecoin Node does. It shows up after that file is on `main`.
 
