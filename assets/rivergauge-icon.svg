@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="RiverGauge">
+  <rect width="192" height="192" rx="42" fill="#0c4a6e"/>
+  <circle cx="96" cy="86" r="62" fill="#e7f4f8"/>
+  <path d="M44 92a52 52 0 0 1 104 0" fill="none" stroke="#0e7490" stroke-width="10" stroke-linecap="round"/>
+  <path d="M70 92a26 26 0 0 1 52 0" fill="none" stroke="#67e8f9" stroke-width="8" stroke-linecap="round"/>
+  <path d="M96 92 L128 64" stroke="#b45309" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="96" cy="92" r="7" fill="#0f172a"/>
+  <path d="M24 150c18-16 30-16 48 0s30 16 48 0 30-16 48 0" fill="none" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round"/>
+  <path d="M24 168c18-12 30-12 48 0s30 12 48 0 30-12 48 0" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+</svg>
