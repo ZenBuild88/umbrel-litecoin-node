@@ -118,7 +118,7 @@ That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulle
 
 RiverGauge shows Colorado River Basin gauges and flood alerts from USGS and NWS data. The listing is in `litecoin-rivergauge/umbrel-app.yml`.
 
-The image is tag `sha-03ab82a` from commit `03ab82a2be037eabe0b75e6e90e7a8205d3e9247`, pinned to the multi-arch manifest list `sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91`. That digest is the index the image workflow pushed. An anonymous registry inspect still returns unauthorized, so the package is not public yet. Set **rivergauge-mvp** to Public once, or Umbrel cannot pull it.
+The image is tag `sha-03ab82a` from commit `03ab82a2be037eabe0b75e6e90e7a8205d3e9247`, pinned to the multi-arch manifest list `sha256:2b09372250fdfaf2c8b1f47a25ca5c2929852707c781bc6540fec4d43dd1bc91`. That digest is the index the image workflow pushed. The image is public and pinned by that digest, so Umbrel can pull it without a registry login. The index includes linux/amd64 and linux/arm64.
 
 The container listens on 8000, has a `GET /health` healthcheck, and runs uvicorn as uid **10001**. Compose sets `user: "0:0"` so the image can start as root, give `/data` to uid 10001, and then drop to that user. Setting the service user to 10001 would leave the Umbrel data directory unwritable. `RIVERGAUGE_DATA_DIR`, `RIVERGAUGE_INGEST_ENABLED`, and `RIVERGAUGE_MAGIC_LINK_LOG` are set. SMTP, CORS, and `RIVERGAUGE_FRONTEND_URL` are not.
 
