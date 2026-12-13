@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.5.0"
+version: "0.5.1"
 tagline: Colorado River Basin gauges and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
@@ -19,22 +19,8 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.5.0 adds a full-screen interactive MapLibre map with Map, Terrain,
-  Satellite, and Dark basemaps, Flow, Stage, Flood, Forecast, and
-  Coverage overlays, place search, and a slide-over gauge drawer. Gauges
-  are discovered live and tracked in one click across the US (USGS), UK
-  (Environment Agency), Canada (ECCC), Germany (PEGELONLINE), and France
-  (Hub'Eau), with a transparent weather fallback where no sensor is
-  nearby. Four profiles cover homeowners (flood landmarks and flood
-  distance), anglers, paddlers, and guides (Bite Forecast, private Catch
-  Log, River Notes, Compare Rivers, and Trip Briefing), boaters, hikers,
-  and campers (wading and campsite safety, dam-release alerts, and
-  offline Canyon Mode), and insurance and restoration (Incident Crest
-  Lookup with the gauge timezone and UTC, datum, Hour Lookup, and an
-  Evidence Report). The app is an installable mobile PWA with
-  service-worker offline reload and a responsive drawer. Alert delivery
-  is optional and user-configured (ntfy push, signed webhooks, and SMTP
-  email); nothing is sent unless it is configured.
+  0.5.1 fixes the startup SQLite database upgrade migration when
+  upgrading from 0.4.0 so existing data migrates cleanly.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
