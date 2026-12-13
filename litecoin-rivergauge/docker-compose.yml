@@ -12,9 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 3f0a6cf5 (release 0.4.0: Phase 1
-    # hardening, OGC API migration, 3-pillar fusion, and updated web UI).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-3f0a6cf@sha256:6f8be9ba148b8f001e7bfa786d8c53e9aa8f1bd3db5d0595489d8d53457f810f
+    # ZenBuild88/rivergauge-mvp commit 8eb2671b287e50337f7e3fd0b33fa1e0c30bbe82
+    # (release 0.5.0: MapLibre map, live global gauges, target profiles,
+    # and installable mobile PWA).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-8eb2671@sha256:26748512adae59ebddd2689d6ecc0024a9ad14d3af2db2f0b2ed867b7b95faaf
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.

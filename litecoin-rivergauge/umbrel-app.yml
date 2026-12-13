@@ -4,25 +4,37 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.4.0"
+version: "0.5.0"
 tagline: Colorado River Basin gauges and flood alerts
 description: >-
-  RiverGauge shows river gauges and flood alerts for the Colorado River
-  Basin, using USGS and NWS data.
+  RiverGauge discovers river gauges live and shows flood conditions,
+  with coverage across the US, UK, Canada, Germany, and France, plus a
+  weather fallback where no sensor is nearby.
 
 
   After the Umbrel login you are signed in automatically, with no second
   sign-in. Anyone with access to this Umbrel can use it.
 
 
-  Readings and sessions stay in this app's data directory. No mail is sent.
+  Readings and sessions stay in this app's data directory. Notifications
+  are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.4.0 ingests USGS data from the OGC Water Data API, ready for the
-  2027 NWIS sunset. The web UI adds a location-aware 3-pillar fusion
-  panel, with per-station time zones, datum, and separate tidal and
-  reservoir series. Alert storms are capped, deadband handling is more
-  reliable, /health reports freshness, and account data can be exported
-  or deleted.
+  0.5.0 adds a full-screen interactive MapLibre map with Map, Terrain,
+  Satellite, and Dark basemaps, Flow, Stage, Flood, Forecast, and
+  Coverage overlays, place search, and a slide-over gauge drawer. Gauges
+  are discovered live and tracked in one click across the US (USGS), UK
+  (Environment Agency), Canada (ECCC), Germany (PEGELONLINE), and France
+  (Hub'Eau), with a transparent weather fallback where no sensor is
+  nearby. Four profiles cover homeowners (flood landmarks and flood
+  distance), anglers, paddlers, and guides (Bite Forecast, private Catch
+  Log, River Notes, Compare Rivers, and Trip Briefing), boaters, hikers,
+  and campers (wading and campsite safety, dam-release alerts, and
+  offline Canyon Mode), and insurance and restoration (Incident Crest
+  Lookup with the gauge timezone and UTC, datum, Hour Lookup, and an
+  Evidence Report). The app is an installable mobile PWA with
+  service-worker offline reload and a responsive drawer. Alert delivery
+  is optional and user-configured (ntfy push, signed webhooks, and SMTP
+  email); nothing is sent unless it is configured.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
