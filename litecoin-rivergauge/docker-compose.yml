@@ -12,10 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 8eb2671b287e50337f7e3fd0b33fa1e0c30bbe82
-    # (release 0.5.0: MapLibre map, live global gauges, target profiles,
-    # and installable mobile PWA).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-ceb8cdc@sha256:0eb15f1ad04862d3d22544fa5566ebe372e1d7933b36696f5894f71e3528e4da
+    # ZenBuild88/rivergauge-mvp commit 4879a81bd95ed8a885940ce66435381ee7f216a8
+    # (release 0.5.2: USGS 429 rate-limit caching and backoff, live UK and
+    # France readings, gauge untracking, and layout fixes).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-4879a81@sha256:46dc607c556cc57401ff61193ccc22f71a0b87c6dd59e64e1450f3e2352bc5d3
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
