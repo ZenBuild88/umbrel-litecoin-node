@@ -12,10 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit a4e0981cb1aa3ee38e561545806aa26773ef3f31
-    # (release 0.5.3: location-first neutral map, persistent SQLite station
-    # catalog and viewport cache, and NOAA NWPS US fallback).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-a4e0981@sha256:552b73194a9bd8e557ed7dcaed05b2ba01af6e7d838f9ea2654b5435d241888d
+    # ZenBuild88/rivergauge-mvp commit 49d1ef791e4d251f20ffd38aba96a13c1c65e42f
+    # (release 0.5.4: empty fresh databases, any tracked station drives
+    # readings and alerts, NOAA NWPS lookup, on-demand weather, radar).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-49d1ef7@sha256:b7c4245e907673ea081c40818f09cb90c6ed301b59f116f5194a5658fb88154d
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
@@ -27,6 +27,8 @@ services:
     environment:
       RIVERGAUGE_DATA_DIR: /data
       RIVERGAUGE_INGEST_ENABLED: "1"
+      RIVERGAUGE_WEATHER_ENABLED: "1"
+      RIVERGAUGE_INGEST_EVALUATE: "1"
       # Recovery path if proxy sign-in is off. No mail is sent.
       RIVERGAUGE_MAGIC_LINK_LOG: "1"
       RIVERGAUGE_TRUST_PROXY_AUTH: "1"
