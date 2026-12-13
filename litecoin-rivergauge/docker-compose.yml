@@ -12,10 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 4879a81bd95ed8a885940ce66435381ee7f216a8
-    # (release 0.5.2: USGS 429 rate-limit caching and backoff, live UK and
-    # France readings, gauge untracking, and layout fixes).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-4879a81@sha256:46dc607c556cc57401ff61193ccc22f71a0b87c6dd59e64e1450f3e2352bc5d3
+    # ZenBuild88/rivergauge-mvp commit a4e0981cb1aa3ee38e561545806aa26773ef3f31
+    # (release 0.5.3: location-first neutral map, persistent SQLite station
+    # catalog and viewport cache, and NOAA NWPS US fallback).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-a4e0981@sha256:552b73194a9bd8e557ed7dcaed05b2ba01af6e7d838f9ea2654b5435d241888d
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
@@ -35,6 +35,7 @@ services:
       # umbreld on the host proxies from the Docker bridge gateway. Required
       # because all apps share umbrel_main_network.
       RIVERGAUGE_TRUST_PROXY_CIDRS: "10.21.0.1/32"
-      # SMTP, RIVERGAUGE_CORS_ORIGINS, and RIVERGAUGE_FRONTEND_URL stay unset.
+      # SMTP, RIVERGAUGE_CORS_ORIGINS, RIVERGAUGE_FRONTEND_URL, and
+      # RIVERGAUGE_USGS_API_KEY stay unset. The USGS key is optional.
     volumes:
       - ${APP_DATA_DIR}/data:/data
