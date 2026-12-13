@@ -4,8 +4,8 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.5.3"
-tagline: Colorado River Basin gauges and flood alerts
+version: "0.5.4"
+tagline: Live river gauges, weather, radar, and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
   with coverage across the US, UK, Canada, Germany, and France, plus a
@@ -19,14 +19,15 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.5.3 starts location-first on a neutral map and drops the hardcoded
-  five-station Colorado River Basin seed on fresh installs while
-  preserving existing user data on upgrade. A persistent SQLite station
-  catalog and overlapping viewport cache keep discovered gauges on the
-  map across zooms, USGS rate limits, and restarts. Rate-limited views
-  merge pins smoothly, duplicate zoom requests are removed, NOAA NWPS
-  falls back to the US feed, and an optional RIVERGAUGE_USGS_API_KEY
-  environment variable is supported.
+  0.5.4 is fully decoupled from the legacy five-station Colorado River
+  Basin seed. Fresh databases start empty, and every tracked station
+  anywhere drives readings, weather, flood stages, and alerts. Tracked
+  US gauges get automatic NOAA NWPS flood stage and ID lookup. Clicking
+  a gauge loads live Open-Meteo current conditions plus NWS alerts and
+  rain on demand, with time zones taken from the gauge coordinates. This
+  release adds a live RainViewer precipitation radar overlay, turns
+  alert evaluation on by default, and adds a permanent Delete option for
+  untracked gauges.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
