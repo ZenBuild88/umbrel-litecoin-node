@@ -11,9 +11,10 @@ services:
       APP_PORT: "8000"
 
   web:
-    # Manifest list for commit 34c68f4c1874b0e5fba39d2429493ef1f2208d41
-    # (flood-alert accuracy).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-34c68f4@sha256:f7d431edbde49590dc19236d06e8e60c09adcead8e36651b71cb6cab72b0c9d2
+    # Multi-arch manifest list (linux/amd64 + linux/arm64) for
+    # ZenBuild88/rivergauge-mvp commit 3f0a6cf5 (release 0.4.0: Phase 1
+    # hardening, OGC API migration, 3-pillar fusion, and updated web UI).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-3f0a6cf@sha256:6f8be9ba148b8f001e7bfa786d8c53e9aa8f1bd3db5d0595489d8d53457f810f
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.

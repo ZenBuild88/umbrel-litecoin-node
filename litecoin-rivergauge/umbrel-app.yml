@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.3.0"
+version: "0.4.0"
 tagline: Colorado River Basin gauges and flood alerts
 description: >-
   RiverGauge shows river gauges and flood alerts for the Colorado River
@@ -17,9 +17,12 @@ description: >-
 
   Readings and sessions stay in this app's data directory. No mail is sent.
 releaseNotes: >-
-  Flood alerts are quieter and more accurate. A level hovering at the
-  action line pages once instead of repeatedly, reminders come at most
-  once a day, and longer early warnings are restored on past floods.
+  0.4.0 ingests USGS data from the OGC Water Data API, ready for the
+  2027 NWIS sunset. The web UI adds a location-aware 3-pillar fusion
+  panel, with per-station time zones, datum, and separate tidal and
+  reservoir series. Alert storms are capped, deadband handling is more
+  reliable, /health reports freshness, and account data can be exported
+  or deleted.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
