@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.5.1"
+version: "0.5.2"
 tagline: Colorado River Basin gauges and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
@@ -19,8 +19,10 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.5.1 fixes the startup SQLite database upgrade migration when
-  upgrading from 0.4.0 so existing data migrates cleanly.
+  0.5.2 adds USGS 429 rate-limit caching and backoff with a Retry
+  banner, live UK and France readings, gauge untracking, overlapping-pin
+  spiderfying, desktop and mobile layout fixes, offline Canyon Mode
+  polish, and data formatting improvements.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
