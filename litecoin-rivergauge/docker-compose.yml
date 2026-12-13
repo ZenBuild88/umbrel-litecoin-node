@@ -15,7 +15,7 @@ services:
     # ZenBuild88/rivergauge-mvp commit 8eb2671b287e50337f7e3fd0b33fa1e0c30bbe82
     # (release 0.5.0: MapLibre map, live global gauges, target profiles,
     # and installable mobile PWA).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-8eb2671@sha256:26748512adae59ebddd2689d6ecc0024a9ad14d3af2db2f0b2ed867b7b95faaf
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-ceb8cdc@sha256:0eb15f1ad04862d3d22544fa5566ebe372e1d7933b36696f5894f71e3528e4da
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
