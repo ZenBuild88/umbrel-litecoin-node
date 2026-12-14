@@ -12,10 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 49d1ef791e4d251f20ffd38aba96a13c1c65e42f
-    # (release 0.5.4: empty fresh databases, any tracked station drives
-    # readings and alerts, NOAA NWPS lookup, on-demand weather, radar).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-49d1ef7@sha256:b7c4245e907673ea081c40818f09cb90c6ed301b59f116f5194a5658fb88154d
+    # ZenBuild88/rivergauge-mvp commit 2925f236f5335a0c7386219c9b144ebef298d110
+    # (release 0.5.5: Live Radar overlay draws, INFO logs with timestamps,
+    # optional RIVERGAUGE_LOG_LEVEL).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-2925f23@sha256:8a9af00de59821764986a3d4243366aefad0674b4c6742af9ca1c139a16fda8e
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
