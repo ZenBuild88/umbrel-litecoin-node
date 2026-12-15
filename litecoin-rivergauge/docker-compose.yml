@@ -12,10 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 00373aa9dfbe61a5cd0cf2d42fecf420c78f2e78
-    # (release 0.5.6: audit fixes — fan-out rate limits, evaluation fast
-    # path, orphan cleanup, weather_obs retention, upstream-lag wiring).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-00373aa@sha256:9ca8ee701ecb36f1ddc169b796918a86acf07ab474f68e739496de9483f1b0d4
+    # ZenBuild88/rivergauge-mvp commit 9611755fc058a567a9d571ed51675a0df507d1ee
+    # (release 0.6.0: delivery UX, CONUS radar, water temperature, live
+    # USACE dam releases).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-9611755@sha256:cffa10f2315b9522e978a6cf7d91e40a0724631774268338454f5bb4dc70ed76
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
