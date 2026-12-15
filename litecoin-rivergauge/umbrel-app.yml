@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.5.6"
+version: "0.6.0"
 tagline: Live river gauges, weather, radar, and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
@@ -19,13 +19,13 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.5.6 is an audit pass on 0.5.5. Anonymous fan-out endpoints now have a
-  per-IP budget so a public host is not an open relay to upstream APIs.
-  Gauge evaluation is linear instead of quadratic in history length. Account
-  deletion removes tracked-station links, stored weather observations are
-  retained on the same schedule as the rest of the weather data, and the
-  fusion upstream-lag pillar now has the links it needs. No change to the
-  pages, ports, or settings.
+  0.6.0 makes alerts reach the phone and sharpens the map. A clear banner
+  appears when no delivery channel is configured; a one-tap preset creates
+  flood-stage alerts for a gauge; guided ntfy setup includes a private-topic
+  generator. Radar switches to the NEXRAD composite over the CONUS, sharp at
+  any zoom. Water temperature shows where a gauge publishes it and feeds the
+  bite forecast. Live USACE dam releases appear for linked gauges. No change
+  to the pages, ports, or settings.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
