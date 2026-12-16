@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import threading
 import unittest
+import urllib.request
 
 import dashboard
 
@@ -82,6 +84,36 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(sync["progress"], 0)
         self.assertEqual(sync["progressLabel"], "Starting")
         self.assertIn("Sync", dashboard.render_page(view))
+
+    def test_page_uses_bundled_icon_not_inline_svg(self) -> None:
+        view = dashboard.build_view(
+            {"blocks": 1, "headers": 1, "verificationprogress": 1,
+             "initialblockdownload": False, "size_on_disk": 1, "chain": "main",
+             "warnings": ""},
+            {"connections": 0, "subversion": "/LitecoinCore:0.21.5.8/", "version": 1},
+            {},
+        )
+        page = dashboard.render_page(view)
+        self.assertIn('src="/icon.png"', page)
+        self.assertIn('rel="icon"', page)
+        self.assertNotIn("<svg class=\"mark\"", page)
+
+    def test_icon_route_serves_png(self) -> None:
+        server = dashboard.ThreadingHTTPServer(("127.0.0.1", 0), dashboard.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = server.server_address[1]
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/icon.png", timeout=5) as resp:
+                self.assertEqual(resp.headers.get("Content-Type"), "image/png")
+                blob = resp.read()
+            self.assertTrue(blob.startswith(b"\x89PNG\r\n\x1a\n"))
+            with open(dashboard.ICON_PATH, "rb") as handle:
+                self.assertEqual(blob, handle.read())
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
 
 
 if __name__ == "__main__":

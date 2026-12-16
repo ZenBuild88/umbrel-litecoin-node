@@ -23,6 +23,9 @@ SYNC_REFRESH = "5s"
 CACHE_SECONDS = 2.0
 STALE_SECONDS = 120.0
 RPC_TIMEOUT = 8.0
+# Bundled store icon, served at /icon.png so the page never depends on
+# the network for its own logo.
+ICON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.png")
 
 _lock = threading.Lock()
 _cache: dict[str, Any] = {"at": 0.0, "view": None}
@@ -354,6 +357,7 @@ def render_page(view: dict[str, Any]) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="refresh" content="15">
+  <link rel="icon" type="image/png" href="/icon.png">
   <title>Litecoin Node</title>
   <style>
     :root {{
@@ -395,6 +399,7 @@ def render_page(view: dict[str, Any]) -> str:
     .brand {{ display: flex; align-items: center; gap: 14px; }}
     .mark {{
       width: 48px; height: 48px; flex: 0 0 auto;
+      border-radius: 12px;
     }}
     h1 {{ margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }}
     .sub {{ color: var(--muted); font-size: 13px; margin-top: 2px; }}
@@ -482,13 +487,7 @@ def render_page(view: dict[str, Any]) -> str:
   <main>
     <header>
       <div class="brand">
-        <svg class="mark" viewBox="0 0 192 192" aria-hidden="true">
-          <rect width="192" height="192" rx="42" fill="#1d4e8f"/>
-          <circle cx="96" cy="96" r="64" fill="#e7ebf0"/>
-          <circle cx="96" cy="96" r="54" fill="#2c5da6"/>
-          <path fill="#f4f7fb" d="M82 54h16v48h30v16H82z"/>
-          <path d="M70 92h54" stroke="#f4f7fb" stroke-width="12" stroke-linecap="round"/>
-        </svg>
+        <img class="mark" src="/icon.png" alt="" width="48" height="48">
         <div>
           <h1>Litecoin Node</h1>
           <div class="sub" id="version-line">Litecoin Core {html_escape(view.get("version") or "—")} · {html_escape(view.get("chain") or "main")}</div>
@@ -600,6 +599,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/widget/sync":
             self._json(200, widget_sync(collect_view()))
             return
+        if path == "/icon.png":
+            self._send_file("image/png", ICON_PATH, "public, max-age=604800")
+            return
         if path == "/":
             body = render_page(collect_view()).encode()
             self.send_response(200)
@@ -610,6 +612,20 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         self._json(404, {"ok": False, "message": "Not found"})
+
+    def _send_file(self, content_type: str, path: str, cache_control: str) -> None:
+        try:
+            with open(path, "rb") as handle:
+                body = handle.read()
+        except OSError:
+            self._json(404, {"ok": False, "message": "Not found"})
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", cache_control)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _json(self, code: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload).encode()

@@ -5,6 +5,7 @@ RUN groupadd --gid 1000 app \
 
 WORKDIR /app
 COPY dashboard.py /app/dashboard.py
+COPY icon.png /app/icon.png
 
 USER 1000:1000
 
