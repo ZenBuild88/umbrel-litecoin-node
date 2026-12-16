@@ -137,12 +137,13 @@ litecoin-rivergauge/umbrel-app.yml
 litecoin-rivergauge/docker-compose.yml
 litecoin-rivergauge/data/         /data mount (empty in git)
 dashboard/                        Litecoin status page and widget API
-assets/icon.svg                   Litecoin Node icon
+assets/icon.svg                   Litecoin Node icon (legacy vector copy; the PNG is the source of truth)
+dashboard/icon.png                Bundled store icon served by the dashboard at /icon.png
 assets/rivergauge-icon.svg        RiverGauge icon
 assets/gallery/                   Litecoin store listing placeholders
 ```
 
-The Litecoin Node icon is an original drawing (silver mark on blue). It is not a file taken from Litecoin's trademark pack. The gallery pictures are layout placeholders, not a capture of a synced node.
+The Litecoin Node store icon is `assets/icon.png`; the same file is bundled into the dashboard image (`dashboard/icon.png`) and served at `/icon.png`, so the app page and the store listing always show the same logo. The gallery pictures are layout placeholders, not a capture of a synced node.
 
 ## Checks
 
