@@ -17,7 +17,7 @@ An [umbrelOS community app store](https://github.com/getumbrel/umbrel-community-
 | Litecoin Core | `litecoinproject/litecoin-core:0.21.5.8` |
 | Litecoin digest | `sha256:49e3a8a41631fd7d15184014bdb5db3971faada9a00e73ad38593a60871e5067` |
 | Dashboard | `ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8` |
-| Dashboard digest | `sha256:e9255afa94ba86d2356338bbb2bd43a8077759cabd097d088c7c193e23173c4b` |
+| Dashboard digest | `sha256:f75522cc0ad44aaf7da1f1ebb434ba2d94a2b2842ac4066c80f1ac94ae9bd208` |
 
 Litecoin Core **0.21.5.8** is the current image on the 0.21 line. It is ahead of a previous 0.21.4 node, and blocks from 0.21.4 can be reused with `reindex-chainstate` (see below). The tag is pinned to the multi-arch manifest digest, not `:latest`.
 
@@ -100,7 +100,7 @@ Use this when you already have a `blocks` folder from an older Litecoin Core 0.2
 
 Umbrel pulls images. It does not build this repository. The dashboard is already published and pinned:
 
-`ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:e9255afa94ba86d2356338bbb2bd43a8077759cabd097d088c7c193e23173c4b`
+`ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:f75522cc0ad44aaf7da1f1ebb434ba2d94a2b2842ac4066c80f1ac94ae9bd208`
 
 That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulled without a registry login.
 
