@@ -113,12 +113,12 @@ That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulle
 | App id | `litecoin-rivergauge` |
 | App name | RiverGauge |
 | Host port | **8456** (Umbrel app proxy). Container port 8000 is not published. |
-| Image | `ghcr.io/zenbuild88/rivergauge-mvp:sha-9611755@sha256:cffa10f2315b9522e978a6cf7d91e40a0724631774268338454f5bb4dc70ed76` |
+| Image | `ghcr.io/zenbuild88/rivergauge-mvp:sha-b81bf00@sha256:07c9e0e0fddcad5bd06188a668845480d17059b74fc36d4844c05ae3678f0033` |
 | Data | `${APP_DATA_DIR}/data` mounted at `/data` |
 
 RiverGauge shows Colorado River Basin gauges and flood alerts from USGS and NWS data. The listing is in `litecoin-rivergauge/umbrel-app.yml`.
 
-The image is tag `sha-9611755` from commit `9611755fc058a567a9d571ed51675a0df507d1ee`, pinned to the multi-arch manifest list `sha256:cffa10f2315b9522e978a6cf7d91e40a0724631774268338454f5bb4dc70ed76`. The image is public and pinned by that digest, so Umbrel can pull it without a registry login. The index includes linux/amd64 and linux/arm64.
+The image is tag `sha-b81bf00` from commit `b81bf00840ac8b4df5f6fe705c76d5f0de91b9d4`, pinned to the multi-arch manifest list `sha256:07c9e0e0fddcad5bd06188a668845480d17059b74fc36d4844c05ae3678f0033`. The image is public and pinned by that digest, so Umbrel can pull it without a registry login. The index includes linux/amd64 and linux/arm64.
 
 The container listens on 8000, has a `GET /health` healthcheck, and runs uvicorn as uid **10001**. Compose sets `user: "0:0"` so the image can start as root, give `/data` to uid 10001, and then drop to that user. Setting the service user to 10001 would leave the Umbrel data directory unwritable. On umbrelOS 2.0.1 the `app_proxy` block is config only: the proxy runs in umbreld, not as a sidecar. `RIVERGAUGE_TRUST_PROXY_AUTH` is `1`, and `RIVERGAUGE_TRUST_PROXY_CIDRS` is `10.21.0.1/32` because umbreld proxies from the Docker bridge gateway and every app shares `umbrel_main_network`. `RIVERGAUGE_SINGLE_USER_EMAIL` is the placeholder `owner@example.com`. This repository is public and no mail is sent. `RIVERGAUGE_MAGIC_LINK_LOG` stays `1` as a recovery path. SMTP, CORS, and `RIVERGAUGE_FRONTEND_URL` are not set.
 
