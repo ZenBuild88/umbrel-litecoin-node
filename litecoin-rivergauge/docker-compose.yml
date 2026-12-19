@@ -12,10 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 6957879e61444f304d927c3803c3215b83fc2e52
-    # (release 0.7.1: crest history for adjusters + Phase 4 dam remainder —
-    # empirical travel-time windows, fusion upstream hook, release-jump alerts).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-6957879@sha256:2679855eb65410bf208d330aa7f34aacd12dbd35abb611a2743d566d0a389e29
+    # ZenBuild88/rivergauge-mvp commit 736dc97 (release 0.7.2: POI context
+    # layers — OSM backbone worldwide + 19-state regional registry + RIDB
+    # federal lands — and LCRA Highland Lakes lake levels).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-736dc97@sha256:c32c54a84721fb1680b47f6937ac66bc0ddf3599b7d3c98d7a6bff3322e7f086
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.

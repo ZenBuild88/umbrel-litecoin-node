@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.7.1"
+version: "0.7.2"
 tagline: Live river gauges, weather, radar, and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
@@ -19,12 +19,12 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.7.1 adds crest history for adjusters: the Insurance profile gets a Crest
-  history card showing annual peak stage and flow by water year, measured from
-  the USGS daily record — a year with no stored values is simply absent. It also
-  completes the Phase 4 dam work: empirical dam travel-time windows, dam releases
-  feeding the fusion upstream signal for linked gauges, and release-jump alerts.
-  No change to the pages, ports, or settings.
+  0.7.2 makes the map less plain: POI context layers (campsites, trails, parks,
+  boat access) draw for any viewport — an OpenStreetMap backbone worldwide,
+  enhanced by official state-park sources in 19 states (TX FL CA NY WA CO TN MI
+  MN AZ KY NJ ND NE CT ID IA IN WI) and federal lands via Recreation.gov (RIDB).
+  Texas viewports also get LCRA Highland Lakes lake levels (head/tail elevations
+  for all six dams). No change to the pages, ports, or settings.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
