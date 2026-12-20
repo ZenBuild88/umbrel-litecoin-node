@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.7.2"
+version: "0.7.3"
 tagline: Live river gauges, weather, radar, and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
@@ -19,12 +19,12 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.7.2 makes the map less plain: POI context layers (campsites, trails, parks,
-  boat access) draw for any viewport — an OpenStreetMap backbone worldwide,
-  enhanced by official state-park sources in 19 states (TX FL CA NY WA CO TN MI
-  MN AZ KY NJ ND NE CT ID IA IN WI) and federal lands via Recreation.gov (RIDB).
-  Texas viewports also get LCRA Highland Lakes lake levels (head/tail elevations
-  for all six dams). No change to the pages, ports, or settings.
+  0.7.3 adds Florida state-park entrances and trails to the POI context layers
+  (an Entrances pill joins Campsites, Trails, Parks, and Boat access), fixes a
+  render bug that could suppress POI layers after trails, and syncs the project
+  roadmap. Builds on 0.7.2's worldwide OpenStreetMap backbone, 19-state official
+  sources, and federal lands via Recreation.gov (RIDB). No change to the pages,
+  ports, or settings.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
