@@ -12,11 +12,11 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 1df705c (release 0.8.0: Australia
-    # (BoM river heights) + Sweden (SMHI HydroObs) gauge networks; builds on
-    # 0.7.3's FL entrances/trails POI layers, offline Canyon Mode queue,
-    # seasonal norms + adjuster PDF, and the OSM/19-state/RIDB backbone).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-1df705c@sha256:111489f8dd986502fdf59783fa4803bc4dc1752016e5064157e39509b84ad13c
+    # ZenBuild88/rivergauge-mvp commit 356eff6 (release 0.9.0: campsite
+    # safety vs 7-day high, moon-phase bite line, favorites; builds on
+    # 0.8.0's Australia + Sweden gauge networks and the OSM/19-state/RIDB
+    # POI backbone).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-356eff6@sha256:2c22232636a6ef42f8993403f59e00ebe6c19430b1b1ec82d7c0e1bff5cfae4d
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.

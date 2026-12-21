@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.8.0"
+version: "0.9.0"
 tagline: Live river gauges, weather, radar, and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
@@ -19,11 +19,13 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.8.0 adds two live gauge networks: Australia (Bureau of Meteorology river
-  heights) and Sweden (SMHI HydroObs 15-minute discharge). Builds on 0.7.3's
-  Florida park entrances/trails POI layers, the offline Canyon Mode queue, and
-  seasonal norms with an adjuster PDF evidence report. No change to the pages,
-  ports, or settings.
+  0.9.0 adds campsite safety: every campsite POI now shows the nearest tracked
+  gauge with current stage, 3-hour trend, and forecast crest. The bite card
+  gains a moon-phase line, and rivers can be starred into a favorites chip.
+  The detail drawer is also now resilient to USGS rate limiting: a slow
+  crest-history source degrades on its own instead of blocking the rest of the
+  card. Builds on 0.8.0's Australia and Sweden gauge networks. No change to
+  the pages, ports, or settings.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []
