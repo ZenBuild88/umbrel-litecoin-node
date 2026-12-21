@@ -4,12 +4,12 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.7.3"
+version: "0.8.0"
 tagline: Live river gauges, weather, radar, and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
-  with coverage across the US, UK, Canada, Germany, and France, plus a
-  weather fallback where no sensor is nearby.
+  with coverage across the US, UK, Canada, Germany, France, Australia,
+  and Sweden, plus a weather fallback where no sensor is nearby.
 
 
   After the Umbrel login you are signed in automatically, with no second
@@ -19,11 +19,10 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.7.3 adds Florida state-park entrances and trails to the POI context layers
-  (an Entrances pill joins Campsites, Trails, Parks, and Boat access), fixes a
-  render bug that could suppress POI layers after trails, and syncs the project
-  roadmap. Builds on 0.7.2's worldwide OpenStreetMap backbone, 19-state official
-  sources, and federal lands via Recreation.gov (RIDB). No change to the pages,
+  0.8.0 adds two live gauge networks: Australia (Bureau of Meteorology river
+  heights) and Sweden (SMHI HydroObs 15-minute discharge). Builds on 0.7.3's
+  Florida park entrances/trails POI layers, the offline Canyon Mode queue, and
+  seasonal norms with an adjuster PDF evidence report. No change to the pages,
   ports, or settings.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
