@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Fulcrum (LTC) Electrum Server
-version: "2.1.4"
+version: "2.1.4-zb.1"
 tagline: Serve the Electrum protocol from your own Litecoin node
 description: >-
   Fulcrum is a fast, lightweight Electrum protocol server for Litecoin.
@@ -34,7 +34,8 @@ repo: https://github.com/ZenBuild88/umbrel-litecoin-node
 support: https://github.com/ZenBuild88/umbrel-litecoin-node/issues
 port: 51001
 icon: https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/electrs-icon.png
-gallery: []
+gallery:
+  - https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/gallery/electrs-network.jpg
 path: ""
 defaultUsername: ""
 defaultPassword: ""
