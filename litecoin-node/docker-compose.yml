@@ -43,6 +43,7 @@ services:
         txindex="$${TXINDEX:-0}"
         reindex="$${REINDEX:-0}"
         reindex_chainstate="$${REINDEX_CHAINSTATE:-0}"
+        tor_p2p="$${TOR_P2P:-0}"
         case "$$dbcache" in
           ''|*[!0-9]*) echo "litecoin-node: DBCACHE must be an integer" >&2; exit 1 ;;
         esac
@@ -62,6 +63,10 @@ services:
           0|1) ;;
           *) echo "litecoin-node: REINDEX_CHAINSTATE must be 0 or 1" >&2; exit 1 ;;
         esac
+        case "$$tor_p2p" in
+          0|1) ;;
+          *) echo "litecoin-node: TOR_P2P must be 0 or 1" >&2; exit 1 ;;
+        esac
         set -- \
           -datadir="$$datadir" \
           -printtoconsole=1 \
@@ -77,6 +82,10 @@ services:
           -txindex="$$txindex" \
           -disablewallet=1 \
           -prune=0
+        if [ "$$tor_p2p" = "1" ]; then
+          echo "litecoin-node: TOR_P2P=1, routing P2P through the tor sidecar"
+          set -- "$$@" -proxy="tor:9050" -listenonion=1 -torcontrol="tor:9051" -torpassword="$${TOR_CONTROL_PASSWORD}"
+        fi
         if [ "$$reindex" = "1" ]; then
           echo "litecoin-node: REINDEX=1, rebuilding block index and chainstate. Set REINDEX back to 0 after this start."
           set -- "$$@" -reindex
@@ -91,11 +100,60 @@ services:
       REINDEX_CHAINSTATE: ${REINDEX_CHAINSTATE:-0}
       REINDEX: ${REINDEX:-0}
       DBCACHE: ${DBCACHE:-450}
+      TOR_P2P: ${TOR_P2P:-0}
+      TOR_CONTROL_PASSWORD: ${TOR_CONTROL_PASSWORD:-}
     ports:
       # P2P only. RPC 9332 is not published to the host.
       - "9333:9333"
+    networks:
+      default:
+        # Static address on umbrel_main_network so dependent apps (and the tor
+        # sidecar's hidden service) can always find the node. exports.sh owns
+        # this value.
+        ipv4_address: ${APP_LITECOIN_NODE_IP}
     volumes:
       - ${APP_DATA_DIR}/data/litecoin:/home/litecoin/.litecoin
+      # Shared with the tor sidecar: the onion service key lives here and
+      # survives restarts and app updates.
+      - ${APP_DATA_DIR}/data/tor-onion:/tor-data
+
+  tor:
+    # P2P-over-Tor sidecar. Runs only when TOR_P2P=1; with the toggle off the
+    # entrypoint exits immediately and compose leaves it stopped.
+    image: ghcr.io/getumbrel/tor:0.4.9.14@sha256:7663d18fe37b3edd97c859aa36bb5eeaa328d86c57729db0433dff430e8abd8d
+    restart: "no"
+    user: "1000:1000"
+    environment:
+      HOME: "/tmp"
+      TOR_P2P: ${TOR_P2P:-0}
+      TOR_CONTROL_PASSWORD: ${TOR_CONTROL_PASSWORD:-}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ "$${TOR_P2P:-0}" != "1" ]; then
+          echo "litecoin-node: TOR_P2P is off; tor sidecar not needed."
+          exit 0
+        fi
+        if [ "$${TOR_CONTROL_PASSWORD:-}" = "" ]; then
+          echo "litecoin-node: TOR_P2P=1 but TOR_CONTROL_PASSWORD is empty" >&2
+          exit 1
+        fi
+        # The control password is deterministic per install (derive_entropy in
+        # exports.sh). Hash it for tor's control port; litecoind authenticates
+        # with the plaintext via -torpassword.
+        hashed=$$(tor --hash-password "$${TOR_CONTROL_PASSWORD}" | tail -n 1)
+        mkdir -p /data/torrc.d
+        cat > /data/torrc.d/torrc <<EOF
+        SocksPort 0.0.0.0:9050
+        ControlListenAddress 127.0.0.1:9051
+        CookieAuthentication 0
+        HashedControlPassword $$hashed
+        HiddenServiceDir /data/hidden-service
+        HiddenServicePort 9333 ${APP_LITECOIN_NODE_IP}:9333
+        EOF
+        exec tor -f /data/torrc.d/torrc
+    volumes:
+      - ${APP_DATA_DIR}/data/tor-onion:/data
 
   web:
     image: ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:f75522cc0ad44aaf7da1f1ebb434ba2d94a2b2842ac4066c80f1ac94ae9bd208
@@ -115,5 +173,8 @@ services:
       REINDEX_CHAINSTATE: ${REINDEX_CHAINSTATE:-0}
       REINDEX: ${REINDEX:-0}
       DBCACHE: ${DBCACHE:-450}
+      TOR_P2P: ${TOR_P2P:-0}
+      # MWEB network stats feed. Empty or 0 disables the MWEB widget.
+      MWEB_API: ${MWEB_API:-https://litecoinspace.org/api/v1/mweb}
     volumes:
       - ${APP_DATA_DIR}/data/litecoin:/data:ro

@@ -6,7 +6,11 @@ An [umbrelOS community app store](https://github.com/getumbrel/umbrel-community-
 | --- | --- |
 | Store URL | `https://github.com/ZenBuild88/umbrel-litecoin-node` |
 | Store id | `litecoin` (shown as Litecoin App Store) |
-| Apps | Litecoin Node (`litecoin-node`), RiverGauge (`litecoin-rivergauge`) |
+| Apps | Litecoin Node (`litecoin-node`), Fulcrum (LTC) Electrum Server (`litecoin-electrs`), RiverGauge (`litecoin-rivergauge`) |
+
+This store's apps use static addresses in the `10.21.27.x` block of
+`umbrel_main_network` (the official Umbrel store apps use `10.21.21.x`–`22.x`),
+so both stores can run on the same device without address collisions.
 
 ## Litecoin Node
 
@@ -33,7 +37,7 @@ On umbrelOS 2:
 
    `https://github.com/ZenBuild88/umbrel-litecoin-node`
 
-4. Open the **Litecoin App Store** and install **Litecoin Node** or **RiverGauge**.
+4. Open the **Litecoin App Store** and install **Litecoin Node**, **Fulcrum (LTC) Electrum Server**, or **RiverGauge**.
 
 The listing's icon and gallery are served from this repository's default branch. They show up after these files are on `main`.
 
@@ -43,10 +47,11 @@ Community app stores are not reviewed by Umbrel. Add this one only if you trust 
 
 Litecoin Node installs like any other Umbrel app. It opens a dark status page on port **9340** (Umbrel's app link, for example `http://umbrel.local:9340`). Umbrel login stays in front of that page.
 
-The home screen has two widgets, fed by the dashboard:
+The home screen has three widgets, fed by the dashboard:
 
 - **stats** — sync percent, block height, peers, and chain size (`four-stats`)
 - **sync** — sync percent and a progress bar (`text-with-progress`)
+- **mweb** — MWEB supply, MWEB block count, MWEB indexer tip, and all-time MWEB output count (`four-stats`, 60s refresh). Fed by the MWEB_API setting; set it to `0` to disable the widget and all outbound dashboard requests.
 
 Right-click the app icon and choose **Settings** to add them, or add them from the home screen widget editor.
 
@@ -65,6 +70,28 @@ RPC is bound inside the container and allowed only from Umbrel's Docker network 
 ### Memory
 
 `dbcache` is 450 MB so this node can run next to Bitcoin and DigiByte on a 16 GB Umbrel Home. Change it under **App settings → Environment variables → DBCACHE** (32–2048). The transaction index stays off unless you set `TXINDEX` to `1`.
+
+### Tor P2P (optional)
+
+Set **TOR_P2P** to `1` under **App settings → Environment variables** to route
+peer-to-peer traffic through Tor. The app starts a small Tor sidecar; Litecoin
+Core gets `-proxy`, `-listenonion`, and a control-port password, and listens on
+an `.onion` address in addition to the clearnet port. The onion hostname appears
+in the litecoind container logs (`AddLocal`/` onion address` lines) once Tor has
+bootstrapped. Set it back to `0` to remove the Tor path; the sidecar exits and
+the node goes back to clearnet-only P2P.
+
+This is additive: clearnet P2P on port 9333 keeps working while Tor is on, so a
+bad Tor bootstrap never strands the node.
+
+### MWEB widget
+
+The dashboard shows four MWEB (MimbleWimble Extension Blocks) figures from the
+feed configured by **MWEB_API** (default: the Litecoin Foundation's
+`litecoinspace.org`). The figures are network-wide, not this node's: MWEB supply
+in Ł, indexed MWEB block count, the MWEB indexer's tip height, and the all-time
+MWEB output count. Set **MWEB_API** to `0` to turn the widget off; the rest of
+the dashboard never depends on it.
 
 ### Shutdown
 
@@ -105,6 +132,40 @@ Umbrel pulls images. It does not build this repository. The dashboard is already
 That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulled without a registry login.
 
 [`.github/workflows/publish-dashboard.yml`](.github/workflows/publish-dashboard.yml) rebuilds that image when `dashboard/` changes on `main`. After a rebuild, copy the new manifest digest from the workflow summary into `litecoin-node/docker-compose.yml`. The tag moves; the pinned digest does not, until you update it.
+
+## Fulcrum (LTC) Electrum Server
+
+| | |
+| --- | --- |
+| App id | `litecoin-electrs` |
+| App name | Fulcrum (LTC) Electrum Server |
+| Engine | `cculianu/fulcrum:v2.1.4` (pinned by digest, amd64 + arm64) |
+| Electrum port | **51001** on `umbrel_main_network` |
+| Depends on | `litecoin-node` |
+
+Fulcrum is a fast, lightweight Electrum protocol server for Litecoin. It serves
+wallet history from the Litecoin Node app over the node's RPC, so Electrum-LTC
+and other Electrum-protocol wallets can use your own server instead of a public
+one.
+
+**Requirements**
+
+- The **Litecoin Node** app must run with **TXINDEX = 1**. Fulcrum needs the
+  transaction index; without it the server cannot answer address-history
+  queries. Set it under the node app's **Settings → Environment variables**
+  before the first sync (or use the REINDEX flow if the chain already exists).
+- The node must be non-pruning (the default; `prune=0`).
+
+**Authentication** uses the node's own RPC cookie file, mounted read-only into
+the Fulcrum container (`rpccookie=`). No RPC password is created, stored, or
+transmitted. Fulcrum re-reads the cookie file on every reconnect, so the pair
+self-heals whenever litecoind restarts and writes a fresh cookie.
+
+**Connecting a wallet.** In Electrum-LTC: **Tools → Networks →** (or the server
+picker on first run) and point it at `10.21.27.10:51001` — or at the Umbrel
+device's address with port 51001 for wallets on other machines. Keep the port
+on a trusted network; there is no authentication on the Electrum side, exactly
+as with any local Electrum server.
 
 ## RiverGauge
 

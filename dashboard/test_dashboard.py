@@ -3,11 +3,18 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import unittest
 import urllib.request
 
 import dashboard
+
+
+def reset_mweb_cache() -> None:
+    with dashboard._mweb_lock:
+        dashboard._mweb_cache["at"] = 0.0
+        dashboard._mweb_cache["data"] = None
 
 
 class DashboardTests(unittest.TestCase):
@@ -97,6 +104,79 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('src="/icon.png"', page)
         self.assertIn('rel="icon"', page)
         self.assertNotIn("<svg class=\"mark\"", page)
+
+    def test_format_amount(self) -> None:
+        self.assertEqual(dashboard.format_amount(0), ("0.00", ""))
+        self.assertEqual(dashboard.format_amount(123_456_789), ("1.23", ""))
+        self.assertEqual(dashboard.format_amount(483_368_658_511_48), ("483", "K"))
+        self.assertEqual(dashboard.format_amount(1_234_567_890_000), ("12.3", "K"))
+
+    def test_mweb_widget_off_by_env(self) -> None:
+        reset_mweb_cache()
+        os.environ["MWEB_API"] = "0"
+        try:
+            widget = dashboard.widget_mweb({"ok": True})
+        finally:
+            del os.environ["MWEB_API"]
+            reset_mweb_cache()
+        self.assertEqual(widget["type"], "four-stats")
+        self.assertEqual(widget["refresh"], dashboard.MWEB_REFRESH)
+        self.assertEqual(len(widget["items"]), 4)
+        self.assertTrue(all(item["text"] == "—" for item in widget["items"]))
+
+    def test_mweb_widget_with_fake_feed(self) -> None:
+        reset_mweb_cache()
+
+        def fake_fetch(url: str, path: str):
+            if path == "/supply/current":
+                return {"currentLitoshi": 483_368_658_511_48, "allTimeOutputCount": 465565}
+            if path == "/blocks/count":
+                return {"count": 968239, "as_of_height": 3234222}
+            if path == "/sync/status":
+                return {"indexed": True, "tip_hash": "abc", "tip_height": 3234222}
+            raise AssertionError(f"unexpected path {path}")
+
+        original = dashboard.mweb_fetch
+        dashboard.mweb_fetch = fake_fetch  # type: ignore[assignment]
+        try:
+            widget = dashboard.widget_mweb({"ok": True})
+        finally:
+            dashboard.mweb_fetch = original  # type: ignore[assignment]
+            reset_mweb_cache()
+        titles = [item["title"] for item in widget["items"]]
+        self.assertEqual(titles, ["MWEB supply", "MWEB blocks", "MWEB tip", "MWEB outputs"])
+        self.assertEqual(widget["items"][0]["text"], "483 K")
+        self.assertEqual(widget["items"][1]["text"], "968,239")
+        self.assertEqual(widget["items"][2]["text"], "3,234,222")
+
+    def test_mweb_section_appears_on_page_when_feed_ok(self) -> None:
+        reset_mweb_cache()
+
+        def fake_fetch(url: str, path: str):
+            if path == "/supply/current":
+                return {"currentLitoshi": 100_000_000, "allTimeOutputCount": 10}
+            if path == "/blocks/count":
+                return {"count": 5, "as_of_height": 5}
+            if path == "/sync/status":
+                return {"indexed": True, "tip_hash": "abc", "tip_height": 5}
+            raise AssertionError(path)
+
+        original = dashboard.mweb_fetch
+        dashboard.mweb_fetch = fake_fetch  # type: ignore[assignment]
+        try:
+            view = dashboard.build_view(
+                {"blocks": 5, "headers": 5, "verificationprogress": 1,
+                 "initialblockdownload": False, "size_on_disk": 1, "chain": "main",
+                 "warnings": ""},
+                {"connections": 0, "subversion": "/LitecoinCore:0.21.5.8/", "version": 1},
+                {},
+            )
+            page = dashboard.render_page(view)
+        finally:
+            dashboard.mweb_fetch = original  # type: ignore[assignment]
+            reset_mweb_cache()
+        self.assertIn("MWEB (MimbleWimble Extension Blocks)", page)
+        self.assertIn("MWEB supply", page)
 
     def test_icon_route_serves_png(self) -> None:
         server = dashboard.ThreadingHTTPServer(("127.0.0.1", 0), dashboard.Handler)

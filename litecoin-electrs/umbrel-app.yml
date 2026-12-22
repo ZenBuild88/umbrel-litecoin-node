@@ -1,0 +1,44 @@
+manifestVersion: 1.1
+id: litecoin-electrs
+storage:
+  dataRoot: data
+category: crypto
+name: Fulcrum (LTC) Electrum Server
+version: "2.1.4"
+tagline: Serve the Electrum protocol from your own Litecoin node
+description: >-
+  Fulcrum is a fast, lightweight Electrum protocol server for Litecoin.
+  Install it beside the Litecoin Node app and point Electrum-LTC, and other
+  Electrum protocol wallets, at your own server instead of a public one.
+
+
+  Fulcrum reads the Litecoin chain through the Litecoin Node app's RPC and
+  authenticates with the node's own cookie file, mounted read-only. No RPC
+  password is stored or transmitted anywhere.
+
+
+  Requirements: the Litecoin Node app must run with its transaction index
+  turned on. Open Litecoin Node, choose Settings, and set TXINDEX to 1 before
+  the first sync. Fulcrum also needs the node to be non-pruning, which is the
+  default.
+
+
+  The Electrum port is 51001 on the Umbrel main network. Wallets on other
+  machines can reach it at the device address; keep it on a trusted network.
+releaseNotes: ""
+developer: ZenBuild88
+website: https://litecoin.org
+dependencies:
+  - litecoin-node
+repo: https://github.com/ZenBuild88/umbrel-litecoin-node
+support: https://github.com/ZenBuild88/umbrel-litecoin-node/issues
+port: 51001
+icon: https://raw.githubusercontent.com/ZenBuild88/umbrel-litecoin-node/main/assets/electrs-icon.png
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+backupIgnore:
+  - data/fulcrum
+submitter: ZenBuild88
+submission: https://github.com/ZenBuild88/umbrel-litecoin-node

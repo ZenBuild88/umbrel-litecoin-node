@@ -20,15 +20,21 @@ from typing import Any
 
 STATS_REFRESH = "30s"
 SYNC_REFRESH = "5s"
+MWEB_REFRESH = "60s"
 CACHE_SECONDS = 2.0
 STALE_SECONDS = 120.0
 RPC_TIMEOUT = 8.0
+MWEB_TIMEOUT = 8.0
+MWEB_CACHE_SECONDS = 60.0
+DEFAULT_MWEB_API = "https://litecoinspace.org/api/v1/mweb"
 # Bundled store icon, served at /icon.png so the page never depends on
 # the network for its own logo.
 ICON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.png")
 
 _lock = threading.Lock()
 _cache: dict[str, Any] = {"at": 0.0, "view": None}
+_mweb_lock = threading.Lock()
+_mweb_cache: dict[str, Any] = {"at": 0.0, "data": None}
 
 
 def env_int(name: str, default: int) -> int:
@@ -157,7 +163,82 @@ def settings_view() -> dict[str, str]:
         "txindex": os.environ.get("TXINDEX", "0").strip() or "0",
         "reindexChainstate": os.environ.get("REINDEX_CHAINSTATE", "0").strip() or "0",
         "reindex": os.environ.get("REINDEX", "0").strip() or "0",
+        "torP2p": os.environ.get("TOR_P2P", "0").strip() or "0",
+        "mwebApi": mweb_api_url(),
     }
+
+
+def mweb_api_url() -> str:
+    raw = os.environ.get("MWEB_API")
+    if raw is None:
+        return DEFAULT_MWEB_API
+    raw = raw.strip()
+    if raw in ("", "0", "off", "false", "none"):
+        return ""
+    return raw
+
+
+def mweb_fetch(url: str, path: str) -> Any:
+    request = urllib.request.Request(url.rstrip("/") + path, method="GET")
+    request.add_header("User-Agent", "litecoin-node-dashboard/1.0")
+    with urllib.request.urlopen(request, timeout=MWEB_TIMEOUT) as response:
+        return json.loads(response.read().decode())
+
+
+def mweb_view() -> dict[str, Any]:
+    """MWEB network stats from the configured explorer API, cached for a minute.
+
+    Returns {"ok": bool, "error": str, ...stats}. Stats are optional: a failed
+    or disabled feed never breaks the node status page.
+    """
+    base = mweb_api_url()
+    if not base:
+        return {"ok": False, "error": "MWEB feed is off (MWEB_API is empty)."}
+    now = time.monotonic()
+    with _mweb_lock:
+        cached = _mweb_cache["data"]
+        if cached is not None and now - _mweb_cache["at"] < MWEB_CACHE_SECONDS:
+            return cached
+    data: dict[str, Any] = {"ok": False, "error": ""}
+    try:
+        supply = mweb_fetch(base, "/supply/current")
+        blocks = mweb_fetch(base, "/blocks/count")
+        status = mweb_fetch(base, "/sync/status")
+        data = {
+            "ok": True,
+            "error": "",
+            "supplyLitoshi": int(supply.get("currentLitoshi") or 0),
+            "outputCount": int(supply.get("allTimeOutputCount") or 0),
+            "blockCount": int(blocks.get("count") or 0),
+            "tipHeight": int(status.get("tip_height") or 0),
+            "indexed": bool(status.get("indexed")),
+        }
+    except Exception as error:  # noqa: BLE001 - any feed failure degrades gracefully
+        data = {"ok": False, "error": str(error).strip() or "MWEB feed unreachable"}
+    with _mweb_lock:
+        _mweb_cache["at"] = now
+        _mweb_cache["data"] = data
+    return data
+
+
+def format_amount(litoshi: int) -> tuple[str, str]:
+    """Format an LTC amount (litoshi) as (text, unit) with 1000-based units."""
+    value = float(max(0, litoshi)) / 1e8
+    units = ["", "K", "M", "B", "T"]
+    unit = units[0]
+    for unit in units:
+        if value < 1000 or unit == units[-1]:
+            break
+        value /= 1000.0
+    if unit == "":
+        return f"{value:.2f}", unit
+    if value >= 100:
+        text = f"{value:.0f}"
+    elif value >= 10:
+        text = f"{value:.1f}"
+    else:
+        text = f"{value:.2f}"
+    return text, unit
 
 
 def starting_view(message: str) -> dict[str, Any]:
@@ -284,6 +365,33 @@ def widget_stats(view: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def widget_mweb(view: dict[str, Any]) -> dict[str, Any]:
+    """Four-stats widget for MWEB network activity, fed by the explorer API."""
+    mweb = mweb_view()
+    if not mweb.get("ok"):
+        items = [
+            {"title": "MWEB supply", "text": "—", "subtext": "feed off"},
+            {"title": "MWEB blocks", "text": "—", "subtext": "feed off"},
+            {"title": "MWEB tip", "text": "—", "subtext": "feed off"},
+            {"title": "MWEB outputs", "text": "—", "subtext": "feed off"},
+        ]
+    else:
+        supply_text, supply_unit = format_amount(int(mweb["supplyLitoshi"]))
+        supply_text = supply_text + (" " + supply_unit if supply_unit else "")
+        items = [
+            {"title": "MWEB supply", "text": supply_text, "subtext": "Ł in MWEB"},
+            {"title": "MWEB blocks", "text": format_count(int(mweb["blockCount"])), "subtext": "indexed"},
+            {"title": "MWEB tip", "text": format_count(int(mweb["tipHeight"])), "subtext": "MWEB indexer"},
+            {"title": "MWEB outputs", "text": format_count(int(mweb["outputCount"])), "subtext": "all time"},
+        ]
+    return {
+        "type": "four-stats",
+        "refresh": MWEB_REFRESH,
+        "link": "",
+        "items": items,
+    }
+
+
 def widget_sync(view: dict[str, Any]) -> dict[str, Any]:
     if not view.get("ok"):
         percent = 0.0
@@ -351,6 +459,20 @@ def render_page(view: dict[str, Any]) -> str:
     txindex_label = "on" if view.get("txindex") else "off"
     if view.get("txindex") is None:
         txindex_label = "—"
+    mweb = mweb_view()
+    mweb_section = ""
+    if mweb.get("ok"):
+        supply_text, supply_unit = format_amount(int(mweb["supplyLitoshi"]))
+        supply_text = supply_text + (" " + supply_unit if supply_unit else "")
+        mweb_section = f"""
+    <section class="kicker" style="margin: 26px 0 10px;">MWEB (MimbleWimble Extension Blocks)</section>
+    <section class="grid">
+      <article class="card"><span>MWEB supply</span><strong>{html_escape(supply_text)}</strong><em>Ł in MWEB</em></article>
+      <article class="card"><span>MWEB blocks</span><strong>{html_escape(format_count(int(mweb["blockCount"])))}</strong></article>
+      <article class="card"><span>MWEB tip</span><strong>{html_escape(format_count(int(mweb["tipHeight"])))}</strong></article>
+    </section>"""
+    tor_label = "on" if str(view.get("torP2p")) == "1" else "off"
+    mweb_label = "on" if mweb.get("ok") else "off"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -511,8 +633,10 @@ def render_page(view: dict[str, Any]) -> str:
       <article class="card"><span>Chain on disk</span><strong id="disk">{html_escape(size_text)} <em id="disk-unit">{html_escape(size_unit)}</em></strong></article>
       <article class="card"><span>Transaction index</span><strong id="txindex">{html_escape(txindex_label)}</strong></article>
     </section>
+{mweb_section}
     <footer>
       <p id="footer-settings">Database cache {html_escape(view.get("dbcache"))} MB. Transaction index setting is {html_escape(view.get("txindex"))}. RPC stays on the internal network and uses a cookie file.</p>
+      <p>Tor P2P is {html_escape(tor_label)}. The MWEB feed is {html_escape(mweb_label)}.</p>
       <p>P2P port 9333 is published for peers. A full first sync downloads the chain onto this app's data disk.</p>
     </footer>
   </main>
@@ -598,6 +722,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/widget/sync":
             self._json(200, widget_sync(collect_view()))
+            return
+        if path == "/api/widget/mweb":
+            self._json(200, widget_mweb(collect_view()))
             return
         if path == "/icon.png":
             self._send_file("image/png", ICON_PATH, "public, max-age=604800")

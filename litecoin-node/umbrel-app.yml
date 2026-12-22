@@ -48,15 +48,37 @@ environment:
     note: >-
       Database cache in megabytes. 450 keeps this node modest on a 16 GB
       Umbrel Home that also runs other nodes. Allowed range is 32 to 2048.
+  - name: TOR_P2P
+    services:
+      - litecoind
+      - web
+    default: "0"
+    options:
+      - "0"
+      - "1"
+    note: >-
+      Route P2P traffic through Tor and listen on an .onion address. Off by
+      default. Turning this on starts a small Tor sidecar; the node keeps its
+      clearnet P2P port as well, so connections are additive, not a switch.
+  - name: MWEB_API
+    services:
+      - web
+    default: "https://litecoinspace.org/api/v1/mweb"
+    note: >-
+      Base URL of the MWEB network-stats feed shown by the dashboard's MWEB
+      widget. The default is the Litecoin Foundation's litecoinspace.org. Set
+      it to 0 to disable the widget and stop all outbound requests from the
+      dashboard.
 category: crypto
 name: Litecoin Node
-version: "0.21.5.8"
+version: "0.21.5.8-zb.1"
 tagline: Run a Litecoin Core full node on your Umbrel
 description: >-
   Litecoin Node runs Litecoin Core 0.21.5.8 and checks the Litecoin chain on
   your Umbrel. Open the dashboard for sync progress, block height against
-  header height, peers, verification progress, chain size, and version. The
-  home screen can show the same sync and peer figures.
+  header height, peers, verification progress, chain size, and version, plus
+  live MWEB (MimbleWimble Extension Blocks) network stats. The home screen
+  can show the same sync and peer figures.
 
 
   Port 9333 is the public peer-to-peer port. RPC stays on Umbrel's internal
@@ -69,10 +91,17 @@ description: >-
   minutes when it stops, so Litecoin Core can flush its database.
 
 
+  Set TOR_P2P to 1 to route P2P through Tor and gain an .onion address for
+  inbound peers.
+
+
   To reuse blocks from an older node, stop the app, copy that node's blocks
   folder into this app's data directory, and start once with reindex-chainstate.
   The steps are in the store README.
-releaseNotes: ""
+releaseNotes: >-
+  Adds an MWEB network-stats widget (dashboard and home screen), an opt-in
+  Tor P2P sidecar (TOR_P2P), and wallet-connect documentation. Litecoin Core
+  stays at 0.21.5.8.
 developer: ZenBuild88
 website: https://litecoin.org
 dependencies: []
@@ -108,6 +137,27 @@ widgets:
         - title: Chain
           text: "148"
           subtext: GB
+  - id: mweb
+    type: four-stats
+    refresh: "60s"
+    endpoint: web:3000/api/widget/mweb
+    link: ""
+    example:
+      type: four-stats
+      link: ""
+      items:
+        - title: MWEB supply
+          text: "483 K"
+          subtext: Ł in MWEB
+        - title: MWEB blocks
+          text: "968,239"
+          subtext: indexed
+        - title: MWEB tip
+          text: "3,234,222"
+          subtext: MWEB indexer
+        - title: MWEB outputs
+          text: "465,565"
+          subtext: all time
   - id: sync
     type: text-with-progress
     refresh: "5s"

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Litecoin Node">
+  <rect width="192" height="192" rx="42" fill="#1d4e8f"/>
+  <circle cx="96" cy="96" r="64" fill="#e7ebf0"/>
+  <circle cx="96" cy="96" r="54" fill="#2c5da6"/>
+  <path fill="#f4f7fb" d="M82 54h16v48h30v16H82z"/>
+  <path d="M70 92h54" stroke="#f4f7fb" stroke-width="12" stroke-linecap="round"/>
+</svg>

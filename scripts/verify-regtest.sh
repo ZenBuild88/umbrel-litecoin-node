@@ -41,7 +41,14 @@ yamllint -c "${ROOT}/.yamllint.yml" \
   "${ROOT}/umbrel-app-store.yml" \
   "${ROOT}/litecoin-node/umbrel-app.yml" \
   "${ROOT}/litecoin-node/docker-compose.yml" \
+  "${ROOT}/litecoin-electrs/umbrel-app.yml" \
+  "${ROOT}/litecoin-electrs/docker-compose.yml" \
+  "${ROOT}/litecoin-rivergauge/umbrel-app.yml" \
+  "${ROOT}/litecoin-rivergauge/docker-compose.yml" \
   "${ROOT}/.github/workflows/publish-dashboard.yml"
+
+echo "== compose render check =="
+python3 "${ROOT}/scripts/check-compose.py"
 
 echo "== compose config =="
 SMOKE_DATA="$(mktemp -d)"

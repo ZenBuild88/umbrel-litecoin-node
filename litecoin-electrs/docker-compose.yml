@@ -1,0 +1,52 @@
+version: "3.7"
+
+# Fulcrum (cculianu/fulcrum) is a fast SPV server that speaks the Electrum
+# protocol and supports Litecoin against a Litecoin Core full node. It needs:
+#   - a Litecoin Core node with txindex=1 (set TXINDEX=*** on Litecoin Node)
+#   - RPC authentication. We use the node's cookie file, mounted read-only,
+#     so no RPC password is stored anywhere. Fulcrum re-reads the cookie file
+#     on every reconnect, so it self-heals when litecoind restarts and writes
+#     a fresh cookie.
+#
+# The node's RPC (APP_LITECOIN_NODE_IP:APP_LITECOIN_RPC_PORT) is reachable
+# because every umbrelOS app shares umbrel_main_network, and the node's
+# rpcallowip=${NETWORK_IP}/16 covers this container. Fulcrum gets a static
+# IP (APP_LITECOIN_ELECTRS_NODE_IP) so wallets and other apps can reach it.
+
+services:
+  app_proxy:
+    environment:
+      # Config only. umbreld reads APP_HOST/APP_PORT and proxies in-process.
+      APP_HOST: litecoin-electrs_fulcrum_1
+      APP_PORT: "51001"
+
+  fulcrum:
+    image: cculianu/fulcrum:v2.1.4@sha256:3de5dc10d6fd331a61adf54bc238bc01d1fc9618f2f763e2454e21b4e6d888b1
+    restart: on-failure
+    init: true
+    # Fulcrum's entrypoint generates a self-signed TLS cert pair in the data
+    # dir on first start, so it must run as the uid that owns the data dir.
+    user: "1000:1000"
+    stop_grace_period: 1m
+    environment:
+      # Fulcrum reads its configuration from the environment when the config
+      # argument is the special _ENV_ token (see the command below). Config
+      # keys are case-insensitive: bitcoind, rpccookie, tcp, datadir, ...
+      bitcoind: ${APP_LITECOIN_NODE_IP}:${APP_LITECOIN_RPC_PORT}
+      rpccookie: /litecoin-node-data/.cookie
+      tcp: 0.0.0.0:51001
+      datadir: /data
+      # Peering/announce register the server with public Electrum server
+      # lists. A personal server should not announce itself.
+      peering: "false"
+      announce: "false"
+      DATA_DIR: /data
+    command: >
+      sh -c 'exec Fulcrum -D /data _ENV_'
+    volumes:
+      - ${APP_DATA_DIR}/data/fulcrum:/data
+      # Read-only view of the node's datadir for cookie authentication.
+      - ${APP_LITECOIN_NODE_DATA_DIR}:/litecoin-node-data:ro
+    networks:
+      default:
+        ipv4_address: ${APP_LITECOIN_ELECTRS_NODE_IP}
