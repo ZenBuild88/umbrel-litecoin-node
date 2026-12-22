@@ -156,7 +156,7 @@ services:
       - ${APP_DATA_DIR}/data/tor-onion:/data
 
   web:
-    image: ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:f75522cc0ad44aaf7da1f1ebb434ba2d94a2b2842ac4066c80f1ac94ae9bd208
+    image: ghcr.io/zenbuild88/litecoin-node-dashboard:0.21.5.8@sha256:efc950047fbf424c42924ed326c2ae4971476c6f833a2acfd416325439d9d028
     restart: on-failure
     stop_grace_period: 20s
     init: true
