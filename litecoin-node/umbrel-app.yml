@@ -60,6 +60,18 @@ environment:
       Route P2P traffic through Tor and listen on an .onion address. Off by
       default. Turning this on starts a small Tor sidecar; the node keeps its
       clearnet P2P port as well, so connections are additive, not a switch.
+  - name: RPC_SERIAL_VERSION
+    services:
+      - litecoind
+    default: "1"
+    options:
+      - "0"
+      - "1"
+    note: >-
+      RPC transaction serialization format. 1 returns the legacy (pre-MWEB)
+      format that Electrum-LTC and most third-party wallets understand; 0
+      returns Litecoin Core 0.21.2+'s native format that includes MWEB data.
+      Keep 1 unless you specifically consume the MWEB serialization over RPC.
   - name: MWEB_API
     services:
       - web
@@ -71,7 +83,7 @@ environment:
       dashboard.
 category: crypto
 name: Litecoin Node
-version: "0.21.5.8-zb.1"
+version: "0.21.5.8-zb.2"
 tagline: Run a Litecoin Core full node on your Umbrel
 description: >-
   Litecoin Node runs Litecoin Core 0.21.5.8 and checks the Litecoin chain on
@@ -100,8 +112,9 @@ description: >-
   The steps are in the store README.
 releaseNotes: >-
   Adds an MWEB network-stats widget (dashboard and home screen), an opt-in
-  Tor P2P sidecar (TOR_P2P), and wallet-connect documentation. Litecoin Core
-  stays at 0.21.5.8.
+  Tor P2P sidecar (TOR_P2P), and wallet-connect documentation. Adds
+  RPC_SERIAL_VERSION (default 1, the legacy format Electrum-LTC wallets
+  expect). Litecoin Core stays at 0.21.5.8.
 developer: ZenBuild88
 website: https://litecoin.org
 dependencies: []

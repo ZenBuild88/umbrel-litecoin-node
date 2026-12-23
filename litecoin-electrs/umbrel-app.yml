@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Fulcrum (LTC) Electrum Server
-version: "2.1.4-zb.1"
+version: "2.1.4-zb.2"
 tagline: Serve the Electrum protocol from your own Litecoin node
 description: >-
   Fulcrum is a fast, lightweight Electrum protocol server for Litecoin.

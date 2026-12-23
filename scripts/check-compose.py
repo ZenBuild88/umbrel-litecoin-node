@@ -98,6 +98,10 @@ def node_checks(path, doc, rendered):
     web_env = services["web"].get("environment", {})
     assert "MWEB_API" in web_env, "web missing MWEB_API"
     assert "TOR_P2P" in web_env, "web missing TOR_P2P"
+    # litecoind gets RPC_SERIAL_VERSION and passes -rpcserialversion
+    ltc_env = services["litecoind"].get("environment", {})
+    assert "RPC_SERIAL_VERSION" in ltc_env, "litecoind missing RPC_SERIAL_VERSION"
+    assert "-rpcserialversion=" in ltc_cmd, "-rpcserialversion flag missing"
     print("   node checks OK")
 
 def electrs_checks(path, doc, rendered):
@@ -119,6 +123,13 @@ def electrs_checks(path, doc, rendered):
     assert nets.get("ipv4_address") == "10.21.27.10", f"fulcrum IP wrong: {nets}"
     # app_proxy points at fulcrum
     assert services["app_proxy"]["environment"]["APP_HOST"] == "litecoin-electrs_fulcrum_1"
+    # the fulcrum command must fix /data ownership and drop to uid 1000;
+    # the image has no USER directive and docker creates the bind mount as root
+    ful_cmd = fulcrum.get("command", "")
+    ful_cmd = " ".join(map(str, ful_cmd)) if isinstance(ful_cmd, list) else str(ful_cmd)
+    assert "chown -R 1000:1000 /data" in ful_cmd, "fulcrum command must chown /data"
+    assert "os.setuid(1000)" in ful_cmd, "fulcrum command must drop to uid 1000"
+    assert "user" not in fulcrum, "fulcrum must not pin a user (root entrypoint needed)"
     print("   electrs checks OK")
 
 def main():

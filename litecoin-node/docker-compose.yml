@@ -44,6 +44,7 @@ services:
         reindex="$${REINDEX:-0}"
         reindex_chainstate="$${REINDEX_CHAINSTATE:-0}"
         tor_p2p="$${TOR_P2P:-0}"
+        rpc_serial_version="$${RPC_SERIAL_VERSION:-1}"
         case "$$dbcache" in
           ''|*[!0-9]*) echo "litecoin-node: DBCACHE must be an integer" >&2; exit 1 ;;
         esac
@@ -67,6 +68,10 @@ services:
           0|1) ;;
           *) echo "litecoin-node: TOR_P2P must be 0 or 1" >&2; exit 1 ;;
         esac
+        case "$$rpc_serial_version" in
+          0|1) ;;
+          *) echo "litecoin-node: RPC_SERIAL_VERSION must be 0 or 1" >&2; exit 1 ;;
+        esac
         set -- \
           -datadir="$$datadir" \
           -printtoconsole=1 \
@@ -80,6 +85,7 @@ services:
           -rpcallowip=127.0.0.1 \
           -dbcache="$$dbcache" \
           -txindex="$$txindex" \
+          -rpcserialversion="$$rpc_serial_version" \
           -disablewallet=1 \
           -prune=0
         if [ "$$tor_p2p" = "1" ]; then
@@ -102,6 +108,7 @@ services:
       DBCACHE: ${DBCACHE:-450}
       TOR_P2P: ${TOR_P2P:-0}
       TOR_CONTROL_PASSWORD: ${TOR_CONTROL_PASSWORD:-}
+      RPC_SERIAL_VERSION: ${RPC_SERIAL_VERSION:-1}
     ports:
       # P2P only. RPC 9332 is not published to the host.
       - "9333:9333"

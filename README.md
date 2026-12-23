@@ -71,6 +71,8 @@ RPC is bound inside the container and allowed only from Umbrel's Docker network 
 
 `dbcache` is 450 MB so this node can run next to Bitcoin and DigiByte on a 16 GB Umbrel Home. Change it under **App settings → Environment variables → DBCACHE** (32–2048). The transaction index stays off unless you set `TXINDEX` to `1`.
 
+`RPC_SERIAL_VERSION` defaults to `1`: RPC returns the legacy (pre-MWEB) transaction serialization that Electrum-LTC and most third-party wallets understand. Set it to `0` only if you specifically consume Litecoin Core 0.21.2+'s native MWEB serialization over RPC. Fulcrum's docs recommend `1` for Electrum-LTC clients, so leave it alone unless you have a reason.
+
 ### Tor P2P (optional)
 
 Set **TOR_P2P** to `1` under **App settings → Environment variables** to route

@@ -24,9 +24,11 @@ services:
     image: cculianu/fulcrum:v2.1.4@sha256:3de5dc10d6fd331a61adf54bc238bc01d1fc9618f2f763e2454e21b4e6d888b1
     restart: on-failure
     init: true
-    # Fulcrum's entrypoint generates a self-signed TLS cert pair in the data
-    # dir on first start, so it must run as the uid that owns the data dir.
-    user: "1000:1000"
+    # The image is Debian-based with no USER directive, so it starts as root.
+    # Docker creates the host bind-mount source as root; the entrypoint below
+    # fixes ownership to umbrel's app uid (1000) and then drops privileges,
+    # the same pattern the litecoin-node app uses for its datadir. Fulcrum's
+    # own entrypoint generates the self-signed TLS cert pair before this runs.
     stop_grace_period: 1m
     environment:
       # Fulcrum reads its configuration from the environment when the config
@@ -41,8 +43,13 @@ services:
       peering: "false"
       announce: "false"
       DATA_DIR: /data
-    command: >
-      sh -c 'exec Fulcrum -D /data _ENV_'
+    command: >-
+      sh -ec '
+      mkdir -p /data
+      chown -R 1000:1000 /data
+      chmod 700 /data
+      exec python3 -c "import os; os.setgid(1000); os.setgroups([]); os.setuid(1000); os.execv('/usr/bin/Fulcrum', ['Fulcrum', '-D', '/data', '_ENV_'])"
+      '
     volumes:
       - ${APP_DATA_DIR}/data/fulcrum:/data
       # Read-only view of the node's datadir for cookie authentication.
