@@ -83,7 +83,7 @@ environment:
       dashboard.
 category: crypto
 name: Litecoin Node
-version: "0.21.5.8-zb.2"
+version: "0.21.5.8-zb.3"
 tagline: Run a Litecoin Core full node on your Umbrel
 description: >-
   Litecoin Node runs Litecoin Core 0.21.5.8 and checks the Litecoin chain on
