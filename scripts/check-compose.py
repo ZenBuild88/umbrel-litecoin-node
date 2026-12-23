@@ -21,11 +21,12 @@ set -euo pipefail
 derive_entropy() {{ printf '%s' "derived-$1"; }}
 export UMBREL_ROOT=/home/umbrel/umbrel
 export APP_DATA_DIR="${{UMBREL_ROOT}}/app-data/$(basename "$(dirname "{path}")")"
-# umbreld sets EXPORTS_APP_DIR to the data dir of the app that OWNS the
-# exports file being sourced, so dependent apps can reference it reliably.
+# umbreld's app-script sets EXPORTS_APP_DIR to the app root and
+# EXPORTS_APP_DATA_DIR to <app root>/data for the app that OWNS the exports
+# file being sourced. Simulate both: the new convention sets the var, the old
+# one may leave it unset, and the exports must resolve identically either way.
 export EXPORTS_APP_DIR="${{UMBREL_ROOT}}/app-data/$(basename "$(dirname "{path}")")"
-# ...and EXPORTS_APP_DATA_DIR to that app's resolved physical data root.
-export EXPORTS_APP_DATA_DIR="${{UMBREL_ROOT}}/app-data/$(basename "$(dirname "{path}")")"
+export EXPORTS_APP_DATA_DIR="${{UMBREL_ROOT}}/app-data/$(basename "$(dirname "{path}")")/data"
 export EXPORTS_APP_ID="$(basename "$(dirname "{path}")")"
 export APP_ID="$(basename "$(dirname "{path}")")"
 export NETWORK_IP=10.21.0.0

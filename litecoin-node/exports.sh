@@ -13,14 +13,14 @@ export APP_LITECOIN_RPC_PORT="9332"
 export APP_LITECOIN_P2P_PORT="9333"
 
 # Host path of the node datadir. Dependent apps mount it read-only for cookie
-# authentication (for example Fulcrum's rpccookie=). EXPORTS_APP_DIR is set by
-# umbreld to the data directory of the app that OWNS this exports file, so it
-# stays correct even when a dependent app sources it (APP_DATA_DIR would point
-# at the dependent app's directory there — that's the official convention).
-# EXPORTS_APP_DATA_DIR is umbreld's resolved physical data root for this app,
-# which is the safer mount source on umbrelOS versions that relocate app data;
-# fall back to the legacy layout when it is not set.
-export APP_LITECOIN_NODE_DATA_DIR="${EXPORTS_APP_DATA_DIR:-${EXPORTS_APP_DIR}}/data/litecoin"
+# authentication (for example Fulcrum's rpccookie=). umbreld sets
+# EXPORTS_APP_DATA_DIR to <app root>/data for the app that OWNS this exports
+# file, and EXPORTS_APP_DIR to <app root>; follow the official convention
+# (getumbrel/umbrel-apps bitcoin/exports.sh): the data root is
+# ${EXPORTS_APP_DATA_DIR:-${EXPORTS_APP_DIR}/data}, and the node's datadir is
+# a subdirectory inside it. Do NOT append another /data — that doubles the
+# path and Docker silently creates an empty directory at the result.
+export APP_LITECOIN_NODE_DATA_DIR="${EXPORTS_APP_DATA_DIR:-${EXPORTS_APP_DIR}/data}/litecoin"
 
 # Network label reported by the dashboard and used in wallet instructions.
 export APP_LITECOIN_NETWORK="main"
