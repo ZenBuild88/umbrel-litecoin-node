@@ -14,12 +14,6 @@ version: "3.7"
 # IP (APP_LITECOIN_ELECTRS_NODE_IP) so wallets and other apps can reach it.
 
 services:
-  app_proxy:
-    environment:
-      # Config only. umbreld reads APP_HOST/APP_PORT and proxies in-process.
-      APP_HOST: litecoin-electrs_fulcrum_1
-      APP_PORT: "51001"
-
   fulcrum:
     image: cculianu/fulcrum:v2.1.4@sha256:3de5dc10d6fd331a61adf54bc238bc01d1fc9618f2f763e2454e21b4e6d888b1
     restart: on-failure
@@ -50,6 +44,12 @@ services:
         chown -R 1000:1000 /data
         chmod 700 /data
         exec python3 -c "import os; os.setgid(1000); os.setgroups([]); os.setuid(1000); os.execv('/usr/bin/Fulcrum', ['Fulcrum', '-D', '/data', '_ENV_'])"
+    ports:
+      # Publish the Electrum port on the host so wallets on other machines can
+      # reach it. Deliberately NOT routed through umbreld's app_proxy: that
+      # proxy speaks HTTP, and Fulcrum speaks the raw Electrum TCP protocol.
+      # Proxying it as a website only produces ECONNRESET for every client.
+      - "51001:51001"
     volumes:
       - ${APP_DATA_DIR}/data/fulcrum:/data
       # Read-only view of the node's datadir for cookie authentication.

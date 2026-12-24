@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: crypto
 name: Fulcrum (LTC) Electrum Server
-version: "2.1.4-zb.3"
+version: "2.1.4-zb.4"
 tagline: Serve the Electrum protocol from your own Litecoin node
 description: >-
   Fulcrum is a fast, lightweight Electrum protocol server for Litecoin.
@@ -23,8 +23,11 @@ description: >-
   default.
 
 
-  The Electrum port is 51001 on the Umbrel main network. Wallets on other
-  machines can reach it at the device address; keep it on a trusted network.
+  The Electrum port is 51001, published on the Umbrel device. Wallets on other
+  machines connect to the device address at port 51001 (for example
+  umbrel.local:51001); keep it on a trusted network. This app has no web page:
+  it speaks the Electrum protocol, not HTTP, so opening its address in a
+  browser will fail by design.
 releaseNotes: ""
 developer: ZenBuild88
 website: https://litecoin.org

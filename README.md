@@ -142,7 +142,7 @@ That manifest list includes `linux/amd64` and `linux/arm64`, and it can be pulle
 | App id | `litecoin-electrs` |
 | App name | Fulcrum (LTC) Electrum Server |
 | Engine | `cculianu/fulcrum:v2.1.4` (pinned by digest, amd64 + arm64) |
-| Electrum port | **51001** on `umbrel_main_network` |
+| Electrum port | **51001**, published on the Umbrel device |
 | Depends on | `litecoin-node` |
 
 Fulcrum is a fast, lightweight Electrum protocol server for Litecoin. It serves
@@ -164,10 +164,14 @@ transmitted. Fulcrum re-reads the cookie file on every reconnect, so the pair
 self-heals whenever litecoind restarts and writes a fresh cookie.
 
 **Connecting a wallet.** In Electrum-LTC: **Tools → Networks →** (or the server
-picker on first run) and point it at `10.21.27.10:51001` — or at the Umbrel
-device's address with port 51001 for wallets on other machines. Keep the port
-on a trusted network; there is no authentication on the Electrum side, exactly
-as with any local Electrum server.
+picker on first run) and point it at the Umbrel device with port 51001 (for
+example `umbrel.local:51001`, or the device's LAN IP). The compose publishes
+51001 on the host as raw TCP. Deliberately, this app does **not** use umbreld's
+`app_proxy`: that proxy speaks HTTP, and Fulcrum speaks the Electrum wire
+protocol, so proxying it as a website would reset every client connection
+(ECONNRESET). Opening the app's address in a browser therefore fails by design.
+Keep the port on a trusted network; there is no authentication on the Electrum
+side, exactly as with any local Electrum server.
 
 ## RiverGauge
 

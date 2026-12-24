@@ -107,8 +107,14 @@ def node_checks(path, doc, rendered):
 
 def electrs_checks(path, doc, rendered):
     services = doc["services"]
-    assert "app_proxy" in services, "missing app_proxy"
+    # Fulcrum speaks raw Electrum TCP, not HTTP. It must NOT go through
+    # umbreld's app_proxy (an HTTP proxy), which would reset every client
+    # connection (ECONNRESET). The Electrum port is published on the host
+    # instead, so wallets reach it as raw TCP.
+    assert "app_proxy" not in services, "fulcrum must not use app_proxy (HTTP proxy breaks raw TCP)"
     assert "fulcrum" in services, "missing fulcrum"
+    published = [str(p) for p in services["fulcrum"].get("ports", [])]
+    assert any("51001" in p for p in published), f"Electrum 51001 not published: {published}"
     fulcrum = services["fulcrum"]
     assert "@sha256:" in fulcrum["image"], "fulcrum image not digest-pinned"
     env = fulcrum.get("environment", {})
@@ -122,8 +128,6 @@ def electrs_checks(path, doc, rendered):
     assert "${APP_LITECOIN_NODE_DATA_DIR}" not in vol_str, "uninterpolated mount"
     nets = fulcrum.get("networks", {}).get("default", {})
     assert nets.get("ipv4_address") == "10.21.27.10", f"fulcrum IP wrong: {nets}"
-    # app_proxy points at fulcrum
-    assert services["app_proxy"]["environment"]["APP_HOST"] == "litecoin-electrs_fulcrum_1"
     # the fulcrum command must fix /data ownership and drop to uid 1000;
     # the image has no USER directive and docker creates the bind mount as root
     ful_cmd = fulcrum.get("command", "")
