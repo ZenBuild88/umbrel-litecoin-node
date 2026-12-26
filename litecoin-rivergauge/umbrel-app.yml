@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: utilities
 name: RiverGauge
-version: "0.10.0"
+version: "0.11.0"
 tagline: Live river gauges, weather, radar, and flood alerts
 description: >-
   RiverGauge discovers river gauges live and shows flood conditions,
@@ -19,12 +19,12 @@ description: >-
   Readings and sessions stay in this app's data directory. Notifications
   are optional and nothing is sent unless you configure them.
 releaseNotes: >-
-  0.10.0 adds catch photos (all location metadata is stripped before storage),
-  share cards (a 1080×1080 PNG per gauge, generated in the browser), and
-  fusion validation — the app now records what its fusion believes and scores
-  it against what rivers actually did at +6/+24/+72 hours. Builds on 0.9.0's
-  campsite safety, moon-phase bite line, and favorites. No change to the
-  pages, ports, or settings.
+  0.11.0 makes the fusion-validation scorecard public: a self-contained page
+  and JSON feed that grade the app's own flood predictions against what rivers
+  actually did at +6/+24/+72 hours, with the sample size shown beside every
+  score. It starts honest — scores appear as each validation window matures —
+  so the track record is checkable by anyone instead of taken on faith. No
+  change to the pages, ports, or settings.
 developer: ZenBuild88
 website: https://github.com/ZenBuild88
 dependencies: []

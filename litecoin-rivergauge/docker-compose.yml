@@ -12,11 +12,10 @@ services:
 
   web:
     # Multi-arch manifest list (linux/amd64 + linux/arm64) for
-    # ZenBuild88/rivergauge-mvp commit 5e99137 (release 0.10.0: catch
-    # photos with GPS stripped, share cards, fusion validation shadow
-    # scorecard; builds on 0.9.0's campsite safety, moon-phase bite line,
-    # and favorites).
-    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-5e99137@sha256:9266024e615fab81717c2ac1e18074b1a8be509d1a2a555b3b62a24f9f5feb0a
+    # ZenBuild88/rivergauge-mvp commit 1b15411 (release 0.11.0: public
+    # fusion-validation scoreboard /scoreboard + /scoreboard.json; builds
+    # on 0.10.0's catch photos, share cards, and fusion validation).
+    image: ghcr.io/zenbuild88/rivergauge-mvp:sha-1b15411@sha256:513b071bae1d5a200663769ce82fa304395d10737f7956670103839c5b440663
     restart: unless-stopped
     init: true
     # The image HEALTHCHECK calls GET /health on port 8000.
